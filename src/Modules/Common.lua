@@ -823,7 +823,7 @@ local function formatNumSepInner(m)
 	end
 	local x, y, minus, integer, fraction = str:find("(-?)(%d+)(%.?%d*)")
 	if main.showThousandsSeparators then
-		rev1kSep = utf8.reverse(main.thousandsSeparator)
+		local rev1kSep = utf8.reverse(main.thousandsSeparator)
 		integer = utf8.reverse((utf8.gsub(utf8.reverse(integer), "(%d%d%d)", "%1" .. rev1kSep)))
 		-- There will be leading separators if the number of digits are divisible by 3
 		-- This checks for their presence and removes them

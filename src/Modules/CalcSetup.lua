@@ -221,6 +221,7 @@ function calcs.buildModListForNode(env, node, reuse, incSmallPassiveSkill, inclu
 				local cache = GlobalCache.cachedData[env.mode].radiusJewelData[rad.nodeId]
 				if not cache or (cache.hash ~= rad.jewelHash) then
 					refreshJewelStatCache(env)
+					cache = GlobalCache.cachedData[env.mode].radiusJewelData[rad.nodeId]
 				end
 				if node.type == "Normal" and node.isAttribute and cache and #cache.attributeModList > 0 then
 					modList:CopyList(cache.attributeModList)
@@ -1407,7 +1408,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 		if not env.configInput.ignoreItemDisablers then
 			local itemDisabled = {}
 			local itemDisablers = {}
-			if modDB:Flag(nil, "CanNotUseHelm") then
+			if modDB:Flag(nil, "CanNotUseHelm") or nodesModsList:Flag(nil, "CanNotUseHelm") then
 				itemDisabled["Helmet"] = { disabled = true, size = 1 }
 			end
 			for _, slot in pairs(build.itemsTab.orderedSlots) do
@@ -1750,7 +1751,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 					env.modDB:NewMod("CharmLimit", "BASE", item.charmLimit, item.modSource)
 				end
 				if item.spiritValue and not nodesModsList:Flag(nil, "CannotGainSpiritFromEquipment") then
-					env.modDB:NewMod("Spirit", "BASE", item.spiritValue, item.title)
+					env.modDB:NewMod("Spirit", "BASE", item.spiritValue, item.modSource)
 				end
 				if item.type ~= "Jewel" and item.type ~= "Flask" and item.type ~= "Charm" then
 					-- Update item counts

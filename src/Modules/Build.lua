@@ -1227,7 +1227,7 @@ function buildMode:Save(xml)
 					if statVal and statData.childStat then
 						statVal = statVal[statData.childStat]
 					end
-					if statVal and (statData.condFunc and statData.condFunc(statVal, self.calcsTab.mainOutput) or true) then
+					if statVal and (not statData.condFunc or statData.condFunc(statVal, self.calcsTab.mainOutput)) then
 						t_insert(xml, { elem = "PlayerStat", attrib = { stat = statName, value = tostring(statVal) } })
 						addedStatNames[statName] = true
 					end

@@ -1264,7 +1264,7 @@ function ItemsTabClass:Load(xml, dbFileName)
 					-- 'ModRange' elements are legacy though, so is this actually needed? :<
 					-- Maybe it is? Maybe it isn't? Maybe up is down? Maybe good is bad? AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 					-- Sorry, cluster jewels are making me crazy(-ier)
-					for _, list in ipairs{item.buffModLines, item.enchantModLines, item.implicitModLines, item.explicitModLines } do
+					for _, list in ipairs{item.buffModLines, item.enchantModLines, item.runeModLines, item.implicitModLines, item.explicitModLines } do
 						if id <= #list then
 							list[id].range = range
 							break
@@ -1897,9 +1897,9 @@ function ItemsTabClass:DeleteItem(item, deferUndoState)
 				rebuildClusterJewelGraphs = true
 				-- Deallocate all nodes that required this jewel
 				if spec.nodes[nodeId] then
-					for depNodeId, depNode in ipairs(spec.nodes[nodeId].depends) do
+					for _, depNode in ipairs(spec.nodes[nodeId].depends) do
 						depNode.alloc = false
-						spec.allocNodes[depNodeId] = nil
+						spec.allocNodes[depNode.id] = nil
 					end
 					spec.nodes[nodeId].alloc = false
 					spec.allocNodes[nodeId] = nil

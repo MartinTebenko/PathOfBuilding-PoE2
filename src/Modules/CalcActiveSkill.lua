@@ -201,16 +201,19 @@ function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGr
 	local notAddedNewSupport = true
 	repeat
 		notAddedNewSupport = true
-		for index, supportEffectIndex in ipairs(rejectedSupportsIndices) do
+		local stillRejected = { }
+		for _, supportEffectIndex in ipairs(rejectedSupportsIndices) do
 			local supportEffect = supportList[supportEffectIndex]
 			if calcLib.canGrantedEffectSupportActiveSkill(supportEffect.grantedEffect, activeSkill) then
 				notAddedNewSupport = false
-				rejectedSupportsIndices[index] = nil
 				for _, skillType in pairs(supportEffect.grantedEffect.addSkillTypes) do
 					activeSkill.skillTypes[skillType] = true
 				end
+			else
+				t_insert(stillRejected, supportEffectIndex)
 			end
 		end
+		rejectedSupportsIndices = stillRejected
 	until (notAddedNewSupport)
 
 	for _, supportEffect in ipairs(supportList) do

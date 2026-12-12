@@ -419,7 +419,7 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 							skills = true,
 							everything = true,
 						}
-						fullEnv, _, _, _ = calcs.initEnv(build, mode, override, { cachedPlayerDB = cachedPlayerDB, cachedEnemyDB = cachedEnemyDB, cachedMinionDB = cachedMinionDB, env = fullEnv, accelerate = accelerationTbl })
+						fullEnv = calcs.initEnv(build, mode, override, { cachedPlayerDB = cachedPlayerDB, cachedEnemyDB = cachedEnemyDB, cachedMinionDB = cachedMinionDB, env = fullEnv, accelerate = accelerationTbl })
 					end
 				end
 			end
@@ -617,7 +617,7 @@ function calcs.buildOutput(build, mode)
 			end
 		end
 		local function addStatTag(out, tag, mod)
-			if tag.varList then
+			if tag.statList then
 				for _, var in ipairs(tag.statList) do
 					addTo(out, var, mod)
 				end

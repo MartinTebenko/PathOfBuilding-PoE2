@@ -951,7 +951,7 @@ function TradeQueryGeneratorClass:FinishQuery()
 	end)
 
 	-- A megalomaniac is not being compared to anything and the currentStatDiff will be 0, so just go for an arbitrary min weight - in this case triple the weight of the worst evaluated node.
-	local megalomaniacSpecialMinWeight = self.calcContext.special.itemName == "Megalomaniac" and self.modWeights[#self.modWeights] * 3
+	local megalomaniacSpecialMinWeight = self.calcContext.special.queryExtra and self.calcContext.special.queryExtra.name == "Megalomaniac" and #self.modWeights > 0 and self.modWeights[#self.modWeights].weight * 3
 	-- This Stat diff value will generally be higher than the weighted sum of the same item, because the stats are all applied at once and can thus multiply off each other.
 	-- So apply a modifier to get a reasonable min and hopefully approximate that the query will start out with small upgrades.
 	local minWeight = megalomaniacSpecialMinWeight or currentStatDiff * 0.5
@@ -1304,6 +1304,8 @@ Remove: anoints are completely ignored, and removed from items.]]
 		if controls.includeCorrupted then
 			self.lastIncludeCorrupted, options.includeCorrupted = controls.includeCorrupted.state, controls.includeCorrupted.state
 		end
+		self.lastAugmentBehaviour = nil
+		self.lastAnointBehaviour = nil
 		if controls.augmentBehaviour then
 			-- remember setting
 			self.lastAugmentBehaviourIdx = controls.augmentBehaviour.selIndex

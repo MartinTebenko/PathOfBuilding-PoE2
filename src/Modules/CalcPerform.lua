@@ -804,7 +804,7 @@ local function doActorMisc(env, actor)
 		end
 		-- Fortify
 		if modDB:Flag(nil, "Fortified") or modDB:Sum("BASE", nil, "Multiplier:Fortification") > 0 then
-			local maxStacks = modDB:Override(nil, "MaximumFortification") or modDB:Sum("BASE", skillCfg, "MaximumFortification")
+			local maxStacks = modDB:Override(nil, "MaximumFortification") or modDB:Sum("BASE", actor.mainSkill and actor.mainSkill.skillCfg, "MaximumFortification")
 			local minStacks = m_min(modDB:Sum("BASE", nil, "MinimumFortification"), maxStacks)
 			local stacks = modDB:Override(nil, "FortificationStacks") or (alliedFortify > 0 and alliedFortify) or (minStacks > 0 and minStacks) or maxStacks
 			output.FortificationStacks = stacks
@@ -992,7 +992,7 @@ local function doActorMisc(env, actor)
 			condList["LeechingEnergyShield"] = true
 		end
 		if modDB:Flag(nil, "Condition:CanGainRage") or modDB:Sum("BASE", nil, "RageRegen") > 0 then
-			local maxStacks = modDB:Sum("BASE", skillCfg, "MaximumRage") * calcLib.mod(modDB, nil, "MaximumRage")
+			local maxStacks = modDB:Sum("BASE", actor.mainSkill and actor.mainSkill.skillCfg, "MaximumRage") * calcLib.mod(modDB, nil, "MaximumRage")
 			local minStacks = m_min(modDB:Sum("BASE", nil, "MinimumRage"), maxStacks)
 			local rageConfig = modDB:Sum("BASE", nil, "Multiplier:RageStack")
 			local stacks = m_max(m_min(rageConfig, maxStacks), (minStacks > 0 and minStacks) or 0)
@@ -1636,7 +1636,7 @@ function calcs.perform(env, skipEHP)
 	end
 	-- Stat sorting category calcs
 	output.EffectiveLootRarityMod = calcLib.mod(modDB, nil, "LootRarity")
-	output.Spirit = m_floor(calcLib.val(modDB, nil, "Spirit"))
+	output.Spirit = m_floor(calcLib.val(modDB, "Spirit"))
 
 	if #minionCount == 1 then
 		modDB.conditions["OnlyMinion"] = true
@@ -2757,7 +2757,7 @@ function calcs.perform(env, skipEHP)
 				end
 			elseif buff.type == "Link" then
 				local linksApplyToMinions = env.minion and not env.minion.modDB:Flag(nil, "HiddenMonster") and modDB:Flag(nil, "Condition:CanLinkToMinions") and modDB:Flag(nil, "Condition:LinkedToMinion")
-						and not env.minion.modDB:Flag(nil, "Condition:CannotBeDamaged") and not env.minion.mainSkill.summonSkill.skillTypes[SkillType.MinionsAreUndamageable]
+						and not env.minion.modDB:Flag(nil, "Condition:CannotBeDamaged") and not env.minion.mainSkill.summonSkill.skillTypes[SkillType.MinionsAreUndamagable]
 				if env.mode_buffs and (#linkSkills < 1) and (partyTabEnableExportBuffs or linksApplyToMinions) then
 					-- Check for extra modifiers to apply to link skills
 					local extraLinkModList = { }
@@ -3033,7 +3033,7 @@ function calcs.perform(env, skipEHP)
 							end
 							srcList:ScaleAddList(buff.modList, mult * stackCount)
 							if activeMinionSkill.skillData.stackCount or buff.stackVar then
-								srcList:NewMod("Multiplier:"..buff.name.."Stack", "BASE", activeMinionSkill.skillData.stackCount, buff.name)
+								srcList:NewMod("Multiplier:"..buff.name.."Stack", "BASE", stackCount, buff.name)
 							end
 							mergeBuff(srcList, debuffs, buff.name)
 						end
@@ -3293,7 +3293,7 @@ function calcs.perform(env, skipEHP)
 	end
 
 	-- Merge curse and mark slots as we now process curse ignoring hex limit
-	curseSlots = tableConcat(debuffSlots.curseSlots, debuffSlots.markSlots)
+	local curseSlots = tableConcat(debuffSlots.curseSlots, debuffSlots.markSlots)
 	env.curseSlots = curseSlots
 
 	for _, source in ipairs({curses, minionCurses}) do
@@ -3508,9 +3508,7 @@ function calcs.perform(env, skipEHP)
 
 				if modDB:Flag(nil, "ChillCanStack") then
 					output["CurrentChill"] = num * m_min(enemyDB:Sum("BASE", nil, "Multiplier:ChillStacks"), modDB:Override(nil, "ChillStacksMax") or modDB:Sum("BASE", nil, "ChillStacksMax"))
-					if breakdown then
-						t_insert(mods, modLib.createMod("ActionSpeed", "INC", -slow, "Chill Stacks", { type = "Condition", var = "Chilled" }, { type = "Multiplier", var = "ShockStacks", limit = modDB:Override(nil, "ShockStacksMax") or modDB:Sum("BASE", nil, "ShockStacksMax")}))
-					end
+					t_insert(mods, modLib.createMod("ActionSpeed", "INC", -slow, "Chill Stacks", { type = "Condition", var = "Chilled" }, { type = "Multiplier", var = "ChillStacks", limit = modDB:Override(nil, "ChillStacksMax") or modDB:Sum("BASE", nil, "ChillStacksMax")}))
 				else
 					t_insert(mods, modLib.createMod("ActionSpeed", "INC", -slow, "Chill", { type = "Condition", var = "Chilled" }))
 				end

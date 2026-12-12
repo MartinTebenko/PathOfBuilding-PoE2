@@ -428,9 +428,9 @@ local function damageMitigationMultiplierForType(output, modDB, damageType, dama
 	local effectiveAppliedArmour = output[type .. "EffectiveAppliedArmour"]
 	local armourDRPercent = calcs.armourReductionF(effectiveAppliedArmour, damage)
 	local flatDRPercent = modDB:Flag(nil, "SelfIgnore" .. "Base" .. type .. "DamageReduction") and 0 or output["Base" .. type .. "DamageReductionWhenHit"] or output["Base" .. type .. "DamageReduction"]
-	local totalDRPercent = m_min(output[damageType .. "DamageReductionMax"], armourDRPercent + flatDRPercent)
+	local totalDRPercent = m_min(output[type .. "DamageReductionMax"], armourDRPercent + flatDRPercent)
 	local enemyOverwhelmPercent = modDB:Flag(nil, "SelfIgnore" .. type .. "DamageReduction") and 0 or output[type .. "EnemyOverwhelm"]
-	local totalDRMulti = 1 - m_max(m_min(output[damageType .. "DamageReductionMax"], totalDRPercent - enemyOverwhelmPercent), 0) / 100
+	local totalDRMulti = 1 - m_max(m_min(output[type .. "DamageReductionMax"], totalDRPercent - enemyOverwhelmPercent), 0) / 100
 	local totalResistMult = output[type .. "ResistTakenHitMulti"]
 	return totalResistMult * totalDRMulti
 end
@@ -1372,7 +1372,7 @@ function calcs.defence(env, actor)
 			if totalConversion > 100 then
 				local factor = 100 / totalConversion
 				totalConversion = 100
-				for name, val in ipairs(source.conversionRate) do
+				for name, val in pairs(source.conversionRate) do
 					source.conversionRate[name] = val * factor
 				end
 			end
@@ -1410,7 +1410,6 @@ function calcs.defence(env, actor)
 									if breakdown then
 										breakdown.slot(slot, source.name .. " to " .. target.name .. " conversion", { slotName = slot }, targetBase, nil, unpack(target.mods))
 									end
-									source.basePerSlot[slot] = source.basePerSlot[slot] * (100 - source.totalConversion) / 100
 								end
 							end
 							local targetBase = globalBase * rate / 100
@@ -1437,6 +1436,10 @@ function calcs.defence(env, actor)
 				end
 			end
 			if source.defence then
+				-- Every target takes its share from the unconverted base, so reduce the source once, after all targets (upstream PR #2572)
+				for _, slot in pairs({ "Helmet", "Gloves", "Boots", "Body Armour", "Weapon 2", "Weapon 3" }) do
+					source.basePerSlot[slot] = source.basePerSlot[slot] * (100 - source.totalConversion) / 100
+				end
 				source.globalBase = globalBase * (100 - source.totalConversion) / 100
 				source.totalBase = totalBase * (100 - source.totalConversion) / 100
 			end
@@ -1515,7 +1518,7 @@ function calcs.defence(env, actor)
 			output.SpellEvadeChance = m_max(0, m_min(evadeMax, (100 - (calcs.monsterHitChance(output.SpellEvasion, enemyAccuracy) - evadeChance) * hitChance) * calcLib.mod(modDB, nil, "EvadeChance", "SpellEvadeChance")))
 			output.SpellProjectileEvadeChance = m_max(0, m_min(evadeMax, (100 - (calcs.monsterHitChance(output.SpellProjectileEvasion, enemyAccuracy) - evadeChance) * hitChance) * calcLib.mod(modDB, nil, "EvadeChance", "ProjectileEvadeChance", "SpellProjectileEvadeChance")))
 			-- Condition for displaying evade chance only if melee or projectile evade chance have the same values
-			if output.MeleeEvadeChance ~= output.ProjectileEvadeChance and output.MeleeEvadeChance ~= output.SpellEvadeChance and output.MeleeEvadeChance ~= output.SpellProjectileEvadeChance then
+			if output.MeleeEvadeChance ~= output.ProjectileEvadeChance or output.MeleeEvadeChance ~= output.SpellEvadeChance or output.MeleeEvadeChance ~= output.SpellProjectileEvadeChance then
 				output.splitEvade = true
 			else
 				output.EvadeChance = output.MeleeEvadeChance
@@ -2208,7 +2211,7 @@ function calcs.buildDefenceEstimations(env, actor)
 		output.SpellProjectileNotHitChance = 100 - (1 - output.SpellProjectileEvadeChance / 100) * (1 - output.EffectiveSpellDodgeChance / 100) * (1 - output.AvoidAllDamageFromHitsChance / 100) * (1 - (output.specificTypeAvoidance and 0 or output.AvoidProjectilesChance) / 100) * 100
 		output.UntypedNotHitChance = 100 - (1 - output.AvoidAllDamageFromHitsChance / 100) * 100
 		output.AverageNotHitChance = (output.MeleeNotHitChance + output.ProjectileNotHitChance + output.SpellNotHitChance + output.SpellProjectileNotHitChance) / 4
-		output.AverageEvadeChance = (output.MeleeEvadeChance + output.ProjectileEvadeChance + output.SpellNotHitChance + output.SpellProjectileNotHitChance) / 4
+		output.AverageEvadeChance = (output.MeleeEvadeChance + output.ProjectileEvadeChance + output.SpellEvadeChance + output.SpellProjectileEvadeChance) / 4
 		output.ConfiguredNotHitChance = output[damageCategoryConfig.."NotHitChance"]
 		output.ConfiguredEvadeChance = output[damageCategoryConfig.."EvadeChance"] or 0
 		-- unlucky config to lower the value of block, dodge, evade etc for ehp
@@ -2271,7 +2274,7 @@ function calcs.buildDefenceEstimations(env, actor)
 				enemyPen = tonumber(env.configPlaceholder["enemy"..damageType.."Pen"]) or 0
 			end
 			if enemyOverwhelm == nil then
-				enemyOverwhelm = tonumber(env.configPlaceholder["enemy"..damageType.."enemyOverwhelm"]) or 0
+				enemyOverwhelm = tonumber(env.configPlaceholder["enemy"..damageType.."Overwhelm"]) or 0
 			end
 
 			-- Add min-max enemy damage from mods
@@ -2314,7 +2317,9 @@ function calcs.buildDefenceEstimations(env, actor)
 				end
 			end
 
-			enemyOverwhelm = enemyOverwhelm + enemyDB:Sum("BASE", nil, "PhysicalOverwhelm") + modDB:Sum("BASE", nil, "EnemyPhysicalOverwhelm")
+			if damageType == "Physical" then
+				enemyOverwhelm = enemyOverwhelm + enemyDB:Sum("BASE", nil, "PhysicalOverwhelm") + modDB:Sum("BASE", nil, "EnemyPhysicalOverwhelm")
+			end
 
 			output[damageType.."EnemyPen"] = enemyPen
 			output[damageType.."EnemyDamageMult"] = enemyDamageMult
@@ -2801,11 +2806,11 @@ function calcs.buildDefenceEstimations(env, actor)
 			end
 		end
 		output.InterruptStunAvoidChance = m_min(modDB:Sum("BASE", nil, "AvoidInterruptStun"), 100)
-		local effectiveEnemyDamage = output["totalTakenHit"] + output["PhysicalTakenHit"] * 0.25
-		if damageCategoryConfig ~= "Average" then
-			effectiveEnemyDamage = effectiveEnemyDamage * data.misc.PhysicalStunMult * (1 + data.misc.MeleeStunMult * 3) / 4
-		elseif damageCategoryConfig ~= "Melee" then
-			effectiveEnemyDamage = effectiveEnemyDamage * data.misc.PhysicalStunMult
+		local effectiveEnemyDamage = output["totalTakenHit"] + output["PhysicalTakenHit"] * data.misc.PhysicalStunMult
+		if damageCategoryConfig == "Melee" then
+			effectiveEnemyDamage = effectiveEnemyDamage * (1 + data.misc.MeleeStunMult)
+		elseif damageCategoryConfig == "Average" then
+			effectiveEnemyDamage = effectiveEnemyDamage * (1 + data.misc.MeleeStunMult / 4)
 		end
 		local baseStunChance = m_min(data.misc.StunBaseMult * effectiveEnemyDamage / output.StunThreshold, 100)
 		output.SelfStunChance = (baseStunChance > data.misc.MinStunChanceNeeded and baseStunChance or 0) * notAvoidChance / 100
@@ -3200,7 +3205,7 @@ function calcs.buildDefenceEstimations(env, actor)
 				t_insert(breakdown[damageType.."TotalPool"], s_format("Mana through MoM: %d", output[damageType.."ManaEffectiveLife"] - output.LifeRecoverable))
 			end
 			if modDB:Flag(nil, "EternalLife") then
-				t_insert(breakdown[damageType.."TotalPool"], s_format("Energy Shield: %d%s", output.EnergyShieldRecoveryCap / chaosESMultiplier, damageType == "Chaos" and "^8 (ES takes double damage from chaos)" and not modDB:Flag(nil, "ChaosNotDoubleESDamage") or ""))
+				t_insert(breakdown[damageType.."TotalPool"], s_format("Energy Shield: %d%s", output.EnergyShieldRecoveryCap / chaosESMultiplier, (damageType == "Chaos" and not modDB:Flag(nil, "ChaosNotDoubleESDamage")) and "^8 (ES takes double damage from chaos)" or ""))
 				t_insert(breakdown[damageType.."TotalPool"], s_format("Life change prevented by Eternal Life: %d", poolBeforeWard - output[damageType.."ManaEffectiveLife"] - output.EnergyShieldRecoveryCap / chaosESMultiplier))
 			elseif esBypass < 1 then
 				t_insert(breakdown[damageType.."TotalPool"], s_format("Non-bypassed Energy Shield: %d", poolBeforeWard - output[damageType.."ManaEffectiveLife"]))
@@ -3363,8 +3368,8 @@ function calcs.buildDefenceEstimations(env, actor)
 						t_insert(breakdown["ConfiguredNotHitChance"], s_format("x %.2f ^8(chance for avoidance to fail)", 1 - output.AvoidProjectilesChance / 100))
 					end
 				elseif damageCategoryConfig == "Average" then
-					if output.MeleeEvadeChance > 0 or output.ProjectileEvadeChance > 0 or output.SpellNotHitChance > 0 or output.SpellProjectileNotHitChance > 0 then
-						t_insert(breakdown["ConfiguredNotHitChance"], s_format("%.2f ^8(chance for evasion to fail)", 1 - (output.MeleeEvadeChance + output.ProjectileEvadeChance + output.SpellNotHitChance + output.SpellProjectileNotHitChance) / 4 / 100))
+					if output.MeleeEvadeChance > 0 or output.ProjectileEvadeChance > 0 or output.SpellEvadeChance > 0 or output.SpellProjectileEvadeChance > 0 then
+						t_insert(breakdown["ConfiguredNotHitChance"], s_format("%.2f ^8(chance for evasion to fail)", 1 - output.AverageEvadeChance / 100))
 					end
 					if output.AttackDodgeChance > 0  or output.SpellDodgeChance > 0 then
 						t_insert(breakdown["ConfiguredNotHitChance"], s_format("x%.2f ^8(chance for dodge to fail)", 1 - (output.AttackDodgeChance + output.SpellDodgeChance) / 2 / 100))
@@ -3461,7 +3466,7 @@ function calcs.buildDefenceEstimations(env, actor)
 					if multipleTypes > 0 then
 						t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format(""))
 					end
-					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("%s%d ^8(total elemental damage taken during ehp calcs)", multipleTypes > 0 and "+" or "", totalDamage))
+					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("%s%d ^8(total elemental damage taken during ehp calcs)", multipleTypes > 0 and "+" or "", totalElementalDamage))
 					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("* %.2f ^8(percent of damage recouped)", output["Elemental"..recoupType.."Recoup"] / 100))
 					multipleTypes = multipleTypes + 1
 				end
@@ -3470,7 +3475,7 @@ function calcs.buildDefenceEstimations(env, actor)
 						if multipleTypes > 0 then
 							t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format(""))
 						end
-						t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("%s%d ^8(total %s damage taken during ehp calcs)", multipleTypes > 0 and "+" or "", totalDamage, damageType))
+						t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("%s%d ^8(total %s damage taken during ehp calcs)", multipleTypes > 0 and "+" or "", output[damageType.."RecoupableDamageTaken"], damageType))
 						t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("* %.2f ^8(percent of damage recouped)", output[damageType..recoupType.."Recoup"] / 100))
 						multipleTypes = multipleTypes + 1
 					end
@@ -3617,9 +3622,9 @@ function calcs.buildDefenceEstimations(env, actor)
 			-- aegis
 			output[damageType.."TotalHitPool"] = output[damageType.."TotalHitPool"] + m_max(m_max(output[damageType.."Aegis"], output["sharedAegis"]), isElemental[damageType] and output[damageType.."AegisDisplay"] or 0)
 			-- guard skill
-			local GuardAbsorbRate = output["sharedGuardAbsorbRate"] or 0 + output[damageType.."GuardAbsorbRate"] or 0
+			local GuardAbsorbRate = (output["sharedGuardAbsorbRate"] or 0) + (output[damageType.."GuardAbsorbRate"] or 0)
 			if GuardAbsorbRate > 0 then
-				local GuardAbsorb = output["sharedGuardAbsorb"] or 0 + output[damageType.."GuardAbsorb"] or 0
+				local GuardAbsorb = (output["sharedGuardAbsorb"] or 0) + (output[damageType.."GuardAbsorb"] or 0)
 				if GuardAbsorbRate >= 100 then
 					output[damageType.."TotalHitPool"] = output[damageType.."TotalHitPool"] + GuardAbsorb
 				else
@@ -3722,7 +3727,7 @@ function calcs.buildDefenceEstimations(env, actor)
 
 						-- tack on some caps
 						local noDRMaxHit = totalHitPool / damageConvertedMulti / totalResistMult / totalTakenMulti * (1 - takenFlat * totalTakenMulti / totalHitPool)
-						local maxDRMaxHit = noDRMaxHit / (1 - (output[damageType.."DamageReductionMax"] - enemyOverwhelmPercent) / 100)
+						local maxDRMaxHit = noDRMaxHit / (1 - (output[damageConvertedType.."DamageReductionMax"] - enemyOverwhelmPercent) / 100)
 						hitTaken = m_floor(m_max(m_min(RAW, maxDRMaxHit), noDRMaxHit))
 						useConversionSmoothing = useConversionSmoothing or convertPercent ~= 100
 					end
@@ -4330,7 +4335,7 @@ function calcs.buildDefenceEstimations(env, actor)
 			end
 			if resourcesLost.energyShield then
 				resourcesLostSum = resourcesLostSum + resourcesLost.energyShield
-				t_insert(breakdownTable, s_format("\t%d "..colorCodes.ES.."Energy Shield%s", resourcesLost.energyShield, damageType == "Chaos" and "^8 (ES takes double damage from chaos)" and not modDB:Flag(nil, "ChaosNotDoubleESDamage") or ""))
+				t_insert(breakdownTable, s_format("\t%d "..colorCodes.ES.."Energy Shield%s", resourcesLost.energyShield, (damageType == "Chaos" and not modDB:Flag(nil, "ChaosNotDoubleESDamage")) and "^8 (ES takes double damage from chaos)" or ""))
 			end
 			if resourcesLost.eternalLifePrevented then
 				t_insert(breakdownTable, s_format("\t%d "..colorCodes.POSITIVE.."Life change prevented by Eternal Life", resourcesLost.eternalLifePrevented))

@@ -729,7 +729,7 @@ function data.resolveTimeLostRadiusIndex(baseIndex, upgradePct)
 	return baseIndex
 end
 
-data.jewelRadius = data.setJewelRadiiGlobally(latestTreeVersion)
+data.setJewelRadiiGlobally(latestTreeVersion)
 
 -- Stat descriptions
 data.describeStats = LoadModule("Modules/StatDescriber")

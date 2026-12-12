@@ -557,7 +557,7 @@ function ImportTabClass:Load(xml, fileName)
 	self.lastRealm = xml.attrib.lastRealm
 	self.controls.accountRealm:SelByValue(self.lastRealm or main.lastRealm or "PC", "id")
 	self.lastLeague = xml.attrib.lastLeague
-	self.controls.charSelectLeague:SelByValue(self.lastLeague or "Standard", "id")
+	self.controls.charSelectLeague:SelByValue(self.lastLeague or "Standard", "league")
 	self.lastAccountHash = xml.attrib.lastAccountHash
 	self.importLink = xml.attrib.importLink
 	self.controls.enablePartyExportBuffs.state = xml.attrib.exportParty == "true"
@@ -924,6 +924,21 @@ function ImportTabClass:ImportQuestRewardConfig(questStats)
 	end
 end
 
+-- Maps the build's estimated act ("Act 3", "Endgame" or a number) to the resistancePenalty config index
+-- (1 = Act 1, no penalty ... 7 = Endgame)
+function ImportTabClass:GetResistancePenaltyIndexForAct(act)
+	if act == nil or act == "Endgame" then
+		return 7
+	end
+	local actNum = type(act) == "number" and act or tonumber(tostring(act):match("^Act (%d+)$"))
+	if not actNum or actNum > 6 then
+		return 7
+	elseif actNum < 1 then
+		return 1
+	end
+	return actNum
+end
+
 function ImportTabClass:ImportPassiveTreeAndJewels(charData)
 	local charPassiveData = charData.passives
 	self.charImportStatus = colorCodes.POSITIVE.."Passive tree and jewels successfully imported."
@@ -982,16 +997,8 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
 	self.build.configTab:UpdateLevel()
 	self.build.controls.characterLevel:SetText(charData.level)
 	self.build:EstimatePlayerProgress()
-	local resistancePenaltyIndex = 7
-	if self.build.Act then -- Estimate resistance penalty setting based on act progression estimate
-		if type(self.build.Act) == "string" and self.build.Act == "Endgame" then resistancePenaltyIndex = 7
-		elseif type(self.build.Act) == "number" then
-			if self.build.Act > 6 then resistancePenaltyIndex = 7
-			elseif self.build.Act < 1 then resistancePenaltyIndex = 1
-			else resistancePenaltyIndex = self.build.Act end
-		end
-	end
-	self.build.configTab.varControls["resistancePenalty"]:SetSel(resistancePenaltyIndex)
+	-- Estimate resistance penalty setting based on act progression estimate
+	self.build.configTab.varControls["resistancePenalty"]:SetSel(self:GetResistancePenaltyIndexForAct(self.build.Act))
 	self.build.buildFlag = true
 	main:SetWindowTitleSubtext(string.format("%s (%s, %s, %s)", self.build.buildName, charData.name, charData.class, charData.league))
 end
