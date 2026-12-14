@@ -158,6 +158,33 @@ describe("TestReviewFixes", function()
 			assert.are.equals(15, build.calcsTab.mainEnv.player.modDB:Sum("BASE", nil, "LifeLossPrevented"))
 		end)
 
+		it("supports Dreadroar's Warcry recovery and the Feral keystone", function()
+			local mods, extra = modLib.parseMod("Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage")
+			assert.is_nil(extra)
+			assert.are.equals(0.25, findMod(mods, "LifeRegenPercent").value)
+			mods, extra = modLib.parseMod("Feral")
+			assert.is_nil(extra)
+			assert.is_not_nil(findMod(mods, "ShapeshiftWithMartialMeleeWeapons"))
+			assert.is_not_nil(findMod(mods, "CannotDualWield"))
+		end)
+
+		it("lets Feral use Shapeshifting Skills with a Martial Melee Weapon", function()
+			build.itemsTab:CreateDisplayItemFromRaw([[
+				New Item
+				Wooden Club
+			]])
+			build.itemsTab:AddDisplayItem()
+			build.skillsTab:PasteSocketGroup("Furious Slam 20/0  1")
+			build.mainSocketGroup = 1
+			runCallback("OnFrame")
+			assert.is_not_nil(build.calcsTab.mainEnv.player.mainSkill.disableReason)
+			build.configTab.input.customMods = "Feral"
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			assert.is_nil(build.calcsTab.mainEnv.player.mainSkill.disableReason)
+		end)
+
 		it("supports Medved's Felling attack speed per 5 Rage", function()
 			build.itemsTab:CreateDisplayItemFromRaw([[
 				New Item

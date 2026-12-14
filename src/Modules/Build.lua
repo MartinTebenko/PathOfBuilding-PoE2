@@ -2524,6 +2524,9 @@ function buildMode:InsertItemWarnings()
 			InsertIfNew(self.controls.warnings.lines, "You are exceeding augment limit with: "..warning)
 		end
 	end
+	if self.calcsTab.mainEnv.itemWarnings.cannotDualWieldWarning then
+		InsertIfNew(self.controls.warnings.lines, "You cannot Dual Wield (Feral)")
+	end
 	if self.calcsTab.mainEnv.itemWarnings.socketLimitWarning then
 		for _, warning in ipairs(self.calcsTab.mainEnv.itemWarnings.socketLimitWarning) do
 			InsertIfNew(self.controls.warnings.lines, "You have too many gems in your "..warning.." socket group")

@@ -7538,7 +7538,7 @@ c["Extracting Impales causes you to recover 1% of Extracted damage as life over 
 c["Extracts an additional Impale on Hit"]={nil,"Extracts an additional Impale on Hit "}
 c["Fangs of Agnar inflicts Bleeding"]={nil,"inflicts Bleeding "}
 c["Far Shot"]={{[1]={flags=0,keywordFlags=0,name="FarShot",type="FLAG",value=true}},nil}
-c["Feral"]={nil,"Feral "}
+c["Feral"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Feral"},[2]={flags=0,keywordFlags=0,name="ShapeshiftWithMartialMeleeWeapons",type="FLAG",value=true},[3]={flags=0,keywordFlags=0,name="CannotDualWield",type="FLAG",value=true}},nil}
 c["Final Echo of Cascadable Spells also Cascades to either side of the targeted Area along a random axis"]={nil,"Final Echo of Cascadable Spells also Cascades to either side of the targeted Area along a random axis "}
 c["Final Strikes can be performed twice in succession"]={nil,"Final Strikes can be performed twice in succession "}
 c["Final Strikes can be performed twice in succession 120% increased Physical Damage"]={nil,"Final Strikes can be performed twice in succession 120% increased Physical Damage "}
@@ -9476,7 +9476,7 @@ c["Recover 1% of maximum Energy Shield on Kill"]={nil,"Recover 1% of maximum Ene
 c["Recover 1% of maximum Life for each Endurance Charge consumed"]={nil,"Recover 1% of maximum Life for each Endurance Charge consumed "}
 c["Recover 1% of maximum Life on Kill"]={{[1]={[1]={percent=1,stat="Life",type="PercentStat"},flags=0,keywordFlags=0,name="LifeOnKill",type="BASE",value=1}},nil}
 c["Recover 1% of maximum Life on Kill per 50 Tribute"]={nil,"Recover 1% of maximum Life on Kill per 50 Tribute "}
-c["Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage"]={nil,"Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage "}
+c["Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage"]={{[1]={[1]={type="Multiplier",var="Rage"},[2]={type="Condition",var="UsedWarcryRecently"},[3]={type="Condition",var="HaveMaximumRage"},flags=0,keywordFlags=0,name="LifeRegenPercent",type="BASE",value=0.25}},nil}
 c["Recover 1% of maximum Life when you Ignite an Enemy"]={nil,"Recover 1% of maximum Life when you Ignite an Enemy "}
 c["Recover 1% of maximum Mana on Kill"]={{[1]={[1]={percent=1,stat="Mana",type="PercentStat"},flags=0,keywordFlags=0,name="ManaOnKill",type="BASE",value=1}},nil}
 c["Recover 1% of maximum Mana on Kill per 50 Tribute"]={nil,"Recover 1% of maximum Mana on Kill per 50 Tribute "}

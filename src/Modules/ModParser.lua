@@ -2932,6 +2932,16 @@ local specialModList = {
 	["prevent ([%d%.]+)%% of life loss from hits per rage, up to a maximum of (%d+)%%, then lose that much life over 4 seconds"] = function(num, _, max) return {
 		mod("LifeLossPrevented", "BASE", tonumber(num), { type = "Multiplier", var = "Rage", limit = tonumber(max), limitTotal = true }),
 	} end,
+	-- Dreadroar: recovery over 4 seconds after a Warcry at maximum Rage, i.e. while you have Warcried Recently
+	["recover (%d+)%% of maximum life per maximum rage over 4 seconds when you warcry while at maximum rage"] = function(num) return {
+		mod("LifeRegenPercent", "BASE", num / 4, { type = "Multiplier", var = "Rage" }, { type = "Condition", var = "UsedWarcryRecently" }, { type = "Condition", var = "HaveMaximumRage" }),
+	} end,
+	-- Feral keystone (Dreadroar)
+	["feral"] = {
+		mod("Keystone", "LIST", "Feral"),
+		flag("ShapeshiftWithMartialMeleeWeapons"),
+		flag("CannotDualWield"),
+	},
 	-- Dreadroar: the Rage is lost when the Warcry is used, so Rage's own damage bonus does not apply to the empowered Attacks
 	["lose all rage when you use a warcry to empower (%d+) additional attacks? per (%d+) rage lost"] = function(num, _, div) return {
 		mod("ExtraEmpoweredAttacks", "BASE", num, { type = "Multiplier", var = "Rage", div = tonumber(div) }),

@@ -2206,6 +2206,12 @@ function calcs.initEnv(build, mode, override, specEnv)
 			end
 		end
 
+		-- Feral: Cannot Dual Wield
+		local mainHandItem, offHandItem = env.player.itemList["Weapon 1"], env.player.itemList["Weapon 2"]
+		if env.modDB:Flag(nil, "CannotDualWield") and mainHandItem and mainHandItem.base.weapon and offHandItem and offHandItem.base.weapon then
+			env.itemWarnings.cannotDualWieldWarning = true
+		end
+
 		-- Get the weapon data tables for the equipped weapons
 		env.player.weaponData1 = env.player.itemList["Weapon 1"] and env.player.itemList["Weapon 1"].weaponData and env.player.itemList["Weapon 1"].weaponData[1] or copyTable(env.data.unarmedWeaponData[env.classId])
 		if env.player.weaponData1.countsAsDualWielding then

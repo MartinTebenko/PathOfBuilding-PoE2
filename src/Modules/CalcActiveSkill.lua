@@ -541,7 +541,15 @@ function calcs.buildActiveSkillModList(env, activeSkill)
 		activeSkill.weapon2Flags = 0
 	else
 		-- Set weapon flags
-		local weaponTypes = { not useMainHandMartialWeapon and activeGrantedEffect.weaponTypes or nil }
+		local skillWeaponTypes = not useMainHandMartialWeapon and activeGrantedEffect.weaponTypes or nil
+		-- Feral: Shapeshifting Skills may be used with any Martial Melee Weapon
+		if skillWeaponTypes and skillTypes[SkillType.Shapeshift] and activeSkill.actor.modDB:Flag(nil, "ShapeshiftWithMartialMeleeWeapons") then
+			skillWeaponTypes = copyTable(skillWeaponTypes, true)
+			for _, weaponType in ipairs({ "Claw", "Dagger", "Spear", "Flail", "Warstaff", "One Hand Axe", "One Hand Mace", "One Hand Sword", "Thrusting One Hand Sword", "Two Hand Axe", "Two Hand Mace", "Two Hand Sword", "Talisman" }) do
+				skillWeaponTypes[weaponType] = true
+			end
+		end
+		local weaponTypes = { skillWeaponTypes }
 		for _, skillEffect in pairs(activeSkill.effectList) do
 			if skillEffect.grantedEffect.support and skillEffect.grantedEffect.weaponTypes then
 				t_insert(weaponTypes, skillEffect.grantedEffect.weaponTypes)
