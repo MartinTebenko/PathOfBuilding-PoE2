@@ -1197,7 +1197,11 @@ function PassiveSpecClass:CountAllocNodes()
 			end
 		end
 
-		if node.allocMode == 1 then
+		-- Ascendancy nodes tied to a weapon set (Master at Arms' Weapon Masteries) cost ascendancy points,
+		-- not weapon set passive points
+		if node.ascendancyName then
+			-- counted above
+		elseif node.allocMode == 1 then
 			weaponSet1Used = weaponSet1Used + 1
 		elseif node.allocMode == 2 then
 			weaponSet2Used = weaponSet2Used + 1

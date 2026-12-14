@@ -93,5 +93,53 @@ describe("TestReviewFixes", function()
 			build:EstimatePlayerProgress()
 			assert.are.equals(1, build.importTab:GetResistancePenaltyIndexForAct(build.Act))
 		end)
+
+		local function questVar(info)
+			for _, quest in ipairs(data.questRewards) do
+				if quest.Info == info then
+					return "quest" .. quest.Description .. quest.Area .. quest.Info
+				end
+			end
+		end
+
+		it("estimates quest rewards from the level when the 1.0 API only sends boss faces", function()
+			runCallback("OnFrame")
+			build.importTab:ImportQuestRewardConfig({ "47 [BrokenFace|Broken Boss Faces]" }, 56)
+			local input = build.configTab.input
+			assert.is_true(input[questVar("King In The Mists")])
+			assert.is_true(input[questVar("Ignagduk")])
+			assert.is_false(input[questVar("Lythara")])
+			assert.are.equals(47, build.configTab.placeholder.configBossFaceBroken)
+			runCallback("OnFrame")
+			assert.are.equals(60, build.calcsTab.mainOutput.Spirit)
+		end)
+
+		it("leaves quest rewards alone without reward stats or a level", function()
+			local var = questVar("King In The Mists")
+			build.configTab.input[var] = true
+			build.importTab:ImportQuestRewardConfig({ "47 [BrokenFace|Broken Boss Faces]" })
+			assert.is_true(build.configTab.input[var])
+		end)
+	end)
+
+	describe("weapon set points", function()
+		it("does not count weapon set ascendancy nodes as weapon set passives", function()
+			local spec = build.spec
+			local ascNode
+			for _, node in pairs(spec.nodes) do
+				if node.ascendancyName and node.type ~= "AscendClassStart" and not node.isMultipleChoiceOption then
+					ascNode = node
+					break
+				end
+			end
+			assert.is_not_nil(ascNode)
+			ascNode.allocMode = 1
+			spec.allocNodes[ascNode.id] = ascNode
+			local _, ascUsed, _, _, weaponSet1Used = spec:CountAllocNodes()
+			assert.are.equals(1, ascUsed)
+			assert.are.equals(0, weaponSet1Used)
+			spec.allocNodes[ascNode.id] = nil
+			ascNode.allocMode = nil
+		end)
 	end)
 end)

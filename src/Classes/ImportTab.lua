@@ -826,7 +826,7 @@ function ImportTabClass:DownloadItems()
 	end)
 end
 
-function ImportTabClass:ImportQuestRewardConfig(questStats)
+function ImportTabClass:ImportQuestRewardConfig(questStats, characterLevel)
 	local configTab = self.build.configTab
 
 	-- Reduce a stat line to a numberless key + value (e.g. "+30 to [Spirit|Spirit]" -> "+# to spirit", 30)
@@ -847,6 +847,31 @@ function ImportTabClass:ImportQuestRewardConfig(questStats)
 		else
 			statTotals[key] = (statTotals[key] or 0) + value
 		end
+	end
+
+	-- Since 1.0 the character API only reports broken boss faces, not campaign rewards. Without any
+	-- reward stats we can't read which quests are done, so estimate it from the character's level:
+	-- a quest counts as done once the character has reached its area level.
+	if not next(statTotals) then
+		if characterLevel then
+			for _, quest in ipairs(data.questRewards) do
+				if quest.useConfig == true and quest.Stat and quest.AreaLevel then
+					local var = "quest" .. quest.Description .. quest.Area .. quest.Info
+					local done = quest.AreaLevel <= characterLevel
+					if configTab.input[var] ~= done then
+						configTab.input[var] = done
+						updated = true
+					end
+				end
+			end
+		end
+		if updated then
+			configTab:BuildModList()
+			configTab:UpdateControls()
+			configTab.modFlag = true
+			self.build.buildFlag = true
+		end
+		return
 	end
 
 	-- Stats shared by 3+ quests can't be split greedily (two +30 Spirit quests make 40/70 ambiguous),
@@ -1008,7 +1033,7 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
 	end
 
 	self.build.spec:AddUndoState()
-	self:ImportQuestRewardConfig(charPassiveData.quest_stats)
+	self:ImportQuestRewardConfig(charPassiveData.quest_stats, charData.level)
 	if not self.lastLeague then
 		self.lastLeague = charSelectLeague and charSelectLeague:GetSelValueByKey("league")
 	end

@@ -454,6 +454,8 @@ function TradeQueryRequestsClass:FetchResultBlock(url, callback)
 					priceType = trade_entry.listing.price.type,
 					item_string = table.concat(rawLines, "\n"),
 					whisper = trade_entry.listing.whisper,
+					-- Merchant's Tab (instant buyout) listings carry a gold fee
+					instantBuyout = trade_entry.listing.fee ~= nil,
 					trader = trade_entry.listing.account.name,
 					weight = trade_entry.item.pseudoMods and pseudoModLine:match("Sum: (.+)") or "0",
 					id = trade_entry.id

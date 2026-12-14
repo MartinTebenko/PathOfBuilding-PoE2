@@ -1368,7 +1368,9 @@ you can add them, copy the link here, and press "Price Item" to evaluate the ite
 
 			-- we also check the price type so we can prefer instant buyout over
 			-- whisper
-			if itemResult.whisper and (itemResult.priceType ~= "~b/o") then
+			if itemResult.instantBuyout then
+				return price and "Buy for " .. price or "Buy (trade site)"
+			elseif itemResult.whisper and (itemResult.priceType ~= "~b/o") then
 				return price and "Whisper for " .. price or "Whisper"
 			else
 				return price and "Search for " .. price or "Search"
@@ -1376,7 +1378,7 @@ you can add them, copy the link here, and press "Price Item" to evaluate the ite
 
 		end, function()
 			local itemResult = self.itemIndexTbl[row_idx] and self.resultTbl[row_idx][self.itemIndexTbl[row_idx]]
-			if  itemResult.whisper and (itemResult.priceType ~= "~b/o") then
+			if itemResult.whisper and not itemResult.instantBuyout and (itemResult.priceType ~= "~b/o") then
 				Copy(itemResult.whisper)
 			else
 				local exactQuery = dkjson.decode(self.lastQueries[row_idx])
@@ -1406,7 +1408,8 @@ you can add them, copy the link here, and press "Price Item" to evaluate the ite
 		tooltip:Clear()
 		tooltip.center = true
 		local itemResult = self.itemIndexTbl[row_idx] and self.resultTbl[row_idx][self.itemIndexTbl[row_idx]]
-		local text = itemResult.whisper and "Copies the item purchase whisper to the clipboard" or
+		local text = itemResult and itemResult.instantBuyout and "Instant buyout (Merchant's Tab): opens this exact item on the trade site.\nClick Travel to Hideout there (log in on the site, game running)." or
+			itemResult and itemResult.whisper and "Copies the item purchase whisper to the clipboard" or
 			"Opens the search page to show the item"
 		tooltip:AddLine(16, text)
 	end
