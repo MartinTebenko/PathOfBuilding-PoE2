@@ -208,6 +208,43 @@ describe("TestReviewFixes", function()
 		end)
 	end)
 
+	describe("worldcutter", function()
+		it("gains 150% more damage per additional stage and counts as a melee area attack", function()
+			build.itemsTab:CreateDisplayItemFromRaw([[
+				New Item
+				Corroded Longsword
+			]])
+			build.itemsTab:AddDisplayItem()
+			build.skillsTab:PasteSocketGroup("Worldcutter 20/0  1")
+			build.mainSocketGroup = 1
+			runCallback("OnFrame")
+			local mainSkill = build.calcsTab.mainEnv.player.mainSkill
+			assert.are.equals("Worldcutter", mainSkill.activeEffect.grantedEffect.name)
+			assert.is_nil(mainSkill.disableReason)
+			assert.is_true(mainSkill.activeEffect.statSet.skillFlags.melee)
+			assert.is_true(mainSkill.activeEffect.statSet.skillFlags.area)
+			assert.is_true(mainSkill.activeEffect.statSet.skillFlags.multiStage)
+			local oneStage = build.calcsTab.mainOutput.AverageDamage
+			assert.is_true(oneStage > 0)
+
+			local gem = build.skillsTab.socketGroupList[1].gemList[1]
+			gem.skillStageCount = 3
+			build.buildFlag = true
+			runCallback("OnFrame")
+			-- two additional stages: 1 + 2 * 150% = 4 times the damage (AverageDamage rounds the weapon's low base damage)
+			local skill3 = build.calcsTab.mainEnv.player.mainSkill
+			assert.are.equals(300, skill3.skillModList:Sum("MORE", skill3.skillCfg, "Damage"))
+			assert.is_near(oneStage * 4, build.calcsTab.mainOutput.AverageDamage, oneStage * 0.05)
+
+			-- stages are capped at the skill's maximum of 3
+			gem.skillStageCount = 5
+			build.buildFlag = true
+			runCallback("OnFrame")
+			local skill5 = build.calcsTab.mainEnv.player.mainSkill
+			assert.are.equals(300, skill5.skillModList:Sum("MORE", skill5.skillCfg, "Damage"))
+		end)
+	end)
+
 	describe("weapon set points", function()
 		it("does not count weapon set ascendancy nodes as weapon set passives", function()
 			local spec = build.spec
