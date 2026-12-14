@@ -16,6 +16,38 @@ describe("TestItemsTab", function()
 		runCallback("OnFrame")
 	end)
 
+	it("drags scrollbars over item slots and the focused item list", function()
+		local tab = build.itemsTab
+		local cursor = stub(_G, "GetCursorPos")
+		local pressed = false
+		local keyDown = stub(_G, "IsKeyDown", function(key) return pressed and key == "LEFTBUTTON" end)
+		finally(function()
+			cursor:revert()
+			keyDown:revert()
+		end)
+
+		local function drag(bar, width, x, y, behind)
+			local viewPort = { x = 0, y = 0, width = width, height = 300 }
+			cursor.returns(x, y)
+			tab:Draw(viewPort, { })
+			assert.is_true(behind:IsMouseOver())
+			pressed = true
+			tab:Draw(viewPort, { { type = "KeyDown", key = "LEFTBUTTON" } })
+			assert.is_true(bar.dragging)
+			cursor.returns(x + 20, y + 20)
+			pressed = false
+			tab:Draw(viewPort, { { type = "KeyUp", key = "LEFTBUTTON" } })
+			assert.is_true(bar.offset > 0)
+			assert.is_false(bar.dragging)
+			bar:SetOffset(0)
+		end
+
+		drag(tab.controls.scrollBarV, 400, 390, 85, tab.slots["Weapon 1"])
+		drag(tab.controls.scrollBarH, 640, 190, 290, tab.slots["Belt"])
+		tab:SelectControl(tab.controls.itemList)
+		drag(tab.controls.scrollBarV, 750, 740, 85, tab.controls.itemList)
+	end)
+
 	it("colours complete multiline rune modifiers without joining normal and Bonded lines", function()
 		local firstLine = { line = "Increases and Reductions to Spell Damage also", bonded = false }
 		local continuation = { line = " apply to Attacks", bonded = false }
@@ -1371,12 +1403,19 @@ Ruby]])
 		end)
 
 		it("groups runes that share a named augment limit", function()
-			selectRune("Helmet Rune #1", "Legacy of Elevore")
-			selectRune("Body Armour Rune #1", "Legacy of Bramblejack")
+			selectRune("Helmet Rune #1", "Emergent Protection")
+			assert.are.equals("Emergent Protection", build.itemsTab.runeSlots["Helmet Rune #1"]:GetSelValue().name)
+			assert.are.equals(0, #build.controls.warnings.lines)
+
+			selectRune("Body Armour Rune #1", "Emergent Vigour")
+			assert.are.equals("Emergent Vigour", build.itemsTab.runeSlots["Body Armour Rune #1"]:GetSelValue().name)
 
 			local warnings = build.controls.warnings.lines
 			assert.is_not_nil(warnings)
-			assert.equal("You are exceeding augment limit with: Legacy of Bramblejack, Legacy of Elevore", warnings[1])
+			assert.equal("You are exceeding augment limit with: Emergent Protection, Emergent Vigour", warnings[1])
+
+			selectRune("Body Armour Rune #1", "None")
+			assert.are.equals(0, #build.controls.warnings.lines)
 		end)
 
 		it("does not group unrelated individually limited runes", function()
@@ -1385,5 +1424,40 @@ Ruby]])
 
 			assert.are.equals(0, #build.controls.warnings.lines)
 		end)
+	end)
+	it("keeps mod rolls on items with a rune after reloading the build", function()
+		build.itemsTab:CreateDisplayItemFromRaw([[
+Item Class: Gloves
+Rarity: Unique
+Doedre's Tenure
+Runemastered Stitched Gloves
+--------
+Sockets: S 
+--------
+Item Level: 66
+--------
+50% increased Glory generation (rune)
+--------
+19(25-15)% reduced Cast Speed
+100% increased Spell Damage
++11(10-15) to Intelligence
++26(20-30) to maximum Energy Shield
+]], true)
+		local item = build.itemsTab.displayItem
+		build.itemsTab:AddDisplayItem(true)
+		assert.is_true(#item.runeModLines > 0)
+		local xml = build:SaveDB("test")
+		local ranges = { }
+		for i, modLine in ipairs(item.explicitModLines) do
+			ranges[i] = modLine.range
+		end
+
+		loadBuildFromXML(xml)
+
+		local loaded = build.itemsTab.items[item.id]
+		assert.are.equal(#ranges, #loaded.explicitModLines)
+		for i, modLine in ipairs(loaded.explicitModLines) do
+			assert.are.equal(ranges[i], modLine.range, modLine.line)
+		end
 	end)
 end)

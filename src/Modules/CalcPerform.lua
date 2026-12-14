@@ -803,7 +803,7 @@ local function doActorMisc(env, actor)
 			condList["Fortified"] = true
 		end
 		-- Fortify
-		if modDB:Flag(nil, "Fortified") or modDB:Sum("BASE", nil, "Multiplier:Fortification") > 0 then
+		if condList["Fortified"] or modDB:Flag(nil, "Fortified") or modDB:Sum("BASE", nil, "Multiplier:Fortification") > 0 then
 			local maxStacks = modDB:Override(nil, "MaximumFortification") or modDB:Sum("BASE", actor.mainSkill and actor.mainSkill.skillCfg, "MaximumFortification")
 			local minStacks = m_min(modDB:Sum("BASE", nil, "MinimumFortification"), maxStacks)
 			local stacks = modDB:Override(nil, "FortificationStacks") or (alliedFortify > 0 and alliedFortify) or (minStacks > 0 and minStacks) or maxStacks
@@ -860,6 +860,11 @@ local function doActorMisc(env, actor)
 			local effect = 1 + (modDB:Sum("INC", nil, "BuffEffectOnSelf") / 100)
 			modDB:NewMod("Multiplier:UnholyMightMagnitude", "BASE", 100, "Unholy Might") -- Unholy Might Magnitude has to be implemented via Multiplier, because some stat data (Mana) is not yet available here for "perStat" mods
 			modDB:NewMod("DamageGainAsChaos", "BASE", 0.3 * effect, "Unholy Might", { type = "Multiplier", var = "UnholyMightMagnitude" })
+		end
+		if modDB:Flag(nil, "Mysticism") then
+			local effect = m_floor(15 * (1 + modDB:Sum("INC", nil, "BuffEffectOnSelf", "MysticismEffect") / 100))
+			modDB:NewMod("Damage", "MORE", effect, "Mysticism", ModFlag.Spell)
+			modDB:NewMod("SpellCostESInsteadOfMana", "FLAG", true, "Mysticism")
 		end
 		if modDB:Flag(nil, "ChaoticMight") then
 			local effect = m_floor(30 * (1 + modDB:Sum("INC", nil, "BuffEffectOnSelf") / 100))
@@ -1485,8 +1490,8 @@ function calcs.perform(env, skipEHP)
 		end
 	end
 
-	local minionTypeCount, ammoTypeCount, grenadeTypeCount = 0, 0, 0
-	local minionCount, minionType, ammoType, grenadeType = { }, { }, { }, { }
+	local minionTypeCount, undeadMinionTypeCount, ammoTypeCount, grenadeTypeCount = 0, 0, 0, 0
+	local minionCount, minionType, undeadMinionType, ammoType, grenadeType = { }, { }, { }, { }, { }
 	for _, activeSkill in ipairs(env.player.activeSkillList) do
 		local skillFlags
 		if env.mode == "CALCS" then
@@ -1511,9 +1516,9 @@ function calcs.perform(env, skipEHP)
 			output.TotemsSummoned = modDB:Override(nil, "TotemsSummoned") or output.ActiveTotemLimit
 			enemyDB.multipliers["TotemsSummoned"] = m_max(output.TotemsSummoned or 0, enemyDB.multipliers["TotemsSummoned"] or 0)
 		end
-		-- The actual hexes as opposed to hex related skills all have the curse flag. TotemCastsWhenNotDetached is to remove blasphemy
+		-- TotemCastsWhenNotDetached is to remove blasphemy
 		-- Note that this doesn't work for triggers yet, insufficient support
-		if skillFlags.hex and skillFlags.curse and not activeSkill.skillTypes[SkillType.TotemCastsWhenNotDetached] and activeSkill.skillModList:Sum("BASE", nil, "MaxDoom") then
+		if skillFlags.hex and not activeSkill.skillTypes[SkillType.TotemCastsWhenNotDetached] and activeSkill.skillModList:Sum("BASE", nil, "MaxDoom") then
 			local hexDoom = modDB:Sum("BASE", nil, "Multiplier:HexDoomStack")
 			local maxDoom = activeSkill.skillModList:Sum("BASE", nil, "MaxDoom")
 			local doomEffect = activeSkill.skillModList:More(nil, "DoomEffect")
@@ -1599,11 +1604,20 @@ function calcs.perform(env, skipEHP)
 				end
 			end
 		end
-		if activeSkill.activeEffect.grantedEffect and activeSkill.skillTypes[SkillType.Minion] and activeSkill.skillTypes[SkillType.Persistent] and not minionType[activeSkill.activeEffect.grantedEffect.id] then
-			minionTypeCount = minionTypeCount + 1
-			minionType[activeSkill.activeEffect.grantedEffect.id] = true
+		if activeSkill.activeEffect.grantedEffect and activeSkill.skillTypes[SkillType.Minion] and activeSkill.skillTypes[SkillType.Persistent] then
+			local minionTypeId = activeSkill.activeEffect.grantedEffect.id
+			if not minionType[minionTypeId] then
+				minionTypeCount = minionTypeCount + 1
+				minionType[minionTypeId] = true
+			end
+			if activeSkill.skillTypes[SkillType.CreatesUndeadMinion] and not undeadMinionType[minionTypeId] then
+				undeadMinionTypeCount = undeadMinionTypeCount + 1
+				undeadMinionType[minionTypeId] = true
+			end
 		end
 		env.modDB.multipliers["PersistentMinionTypes"] = minionTypeCount
+		env.modDB.multipliers["PersistentUndeadMinionTypes"] = undeadMinionTypeCount
+		ConPrintf("minionTypes: %d, undeadMinionTypes %d", minionTypeCount, undeadMinionTypeCount)
 		if activeSkill.skillTypes[SkillType.CrossbowAmmoSkill] and not ammoType[activeSkill.activeEffect.grantedEffect.id] then
 			ammoTypeCount = ammoTypeCount + 1
 			ammoType[activeSkill.activeEffect.grantedEffect.id] = true

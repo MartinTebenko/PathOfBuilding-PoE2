@@ -83,8 +83,9 @@ local function ScanFolder(subPath)
 		while handle do
 			local fileName = handle:GetFileName()
 			local build = ReadBuild(currentSubPath, fileName, handle:GetFileModifiedTime())
-			if not build then return false end
-			t_insert(list, build)
+			if build then
+				t_insert(list, build)
+			end
 
 			if not handle:NextFile() then break end
 		end
@@ -107,9 +108,8 @@ local function ScanFolder(subPath)
 				fullFileName = main.buildPath..currentSubPath..folderName,
 				modified = folder.modified
 			})
-			if not scanDir(nextSubPath) then return false end
+			scanDir(nextSubPath)
 		end
-		return true
 	end
 
 	scanDir(subPath)
