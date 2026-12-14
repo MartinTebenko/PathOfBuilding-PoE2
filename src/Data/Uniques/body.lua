@@ -206,13 +206,16 @@ Variant: Current
 Bristleboar
 Leather Vest
 Variant: Pre 0.1.1
+Variant: Pre 1.0.0
 Variant: Current
 {variant:1}(40-80)% increased Evasion Rating
-{variant:2}50% reduced Evasion Rating
+{variant:2,3}50% reduced Evasion Rating
 +(40-60) to maximum Life
 {variant:2}(3-5) Life Regeneration per second
+{variant:3}+(15-20) to Maximum Rage
+{variant:3}Every Rage also grants 1 Life Regeneration per second
 {variant:1}Gain 3 Rage when Hit by an Enemy
-{variant:2}Gain 5 Rage when Hit by an Enemy
+{variant:2,3}Gain 5 Rage when Hit by an Enemy
 Gain 30 Rage when Critically Hit by an Enemy
 ]],[[
 Dustbloom

@@ -524,6 +524,8 @@ local modNameList = {
 	["maximum rage"] = "MaximumRage",
 	["minimum rage"] = "MinimumRage",
 	["rage effect"] = "RageEffect",
+	["effect of rage"] = "RageEffect",
+	["effects of rage"] = "RageEffect",
 	["maximum fortification"] = "MaximumFortification",
 	["fortification"] = "MinimumFortification",
 	["maximum valour"] = "MaximumValour",
@@ -2917,6 +2919,23 @@ local specialModList = {
 		flag("Condition:CanGainRage", { type = "ActorCondition", actor = "enemy", var = "PinnacleBoss" }),
 	},
 	["no rage effect"] = { mod("RageEffect", "OVERRIDE", 0) },
+	-- 1.0 Rage sources: PoB only needs to know that Rage can be gained, the amount is set in the Config tab
+	["gain %d+ rage when .+"] = { flag("Condition:CanGainRage") },
+	["regenerate %d+ rage per second per %d+ rage spent recently"] = { flag("Condition:CanGainRage") },
+	["%d+%% chance that if you would gain rage on hit, you instead gain up to your maximum rage"] = { flag("Condition:CanGainRage") },
+	["(%d+)%% faster start of inherent rage loss"] = function(num) return { mod("InherentRageLossStart", "INC", num) } end,
+	["%+(%d+) maximum rage if you've used a skill that requires glory in the past %d+ seconds"] = function(num) return { mod("MaximumRage", "BASE", num, { type = "Condition", var = "UsedGlorySkillRecently" }) } end,
+	["every five rage also grants you (%d+)%% increased minion attack speed"] = function(num) return {
+		mod("MinionModifier", "LIST", { mod = mod("Speed", "INC", num, nil, ModFlag.Attack, { type = "Multiplier", var = "RageEffect", div = 5, actor = "parent" }) }),
+	} end,
+	-- Master at Arms: Defensive Styles
+	["prevent ([%d%.]+)%% of life loss from hits per rage, up to a maximum of (%d+)%%, then lose that much life over 4 seconds"] = function(num, _, max) return {
+		mod("LifeLossPrevented", "BASE", tonumber(num), { type = "Multiplier", var = "Rage", limit = tonumber(max), limitTotal = true }),
+	} end,
+	-- Dreadroar: the Rage is lost when the Warcry is used, so Rage's own damage bonus does not apply to the empowered Attacks
+	["lose all rage when you use a warcry to empower (%d+) additional attacks? per (%d+) rage lost"] = function(num, _, div) return {
+		mod("ExtraEmpoweredAttacks", "BASE", num, { type = "Multiplier", var = "Rage", div = tonumber(div) }),
+	} end,
 	["inherent effects from having rage are tripled"] = { mod("RageEffect", "MORE", 200) },
 	["inherent effects from having rage are doubled"] = { mod("RageEffect", "MORE", 100) },
 	["cannot be stunned while you have at least (%d+) rage"] = function(num) return { flag("StunImmune", { type = "MultiplierThreshold", var = "Rage", threshold = num }) } end,

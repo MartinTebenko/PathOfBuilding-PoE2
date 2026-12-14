@@ -122,6 +122,65 @@ describe("TestReviewFixes", function()
 		end)
 	end)
 
+	describe("rage", function()
+		it("parses 1.0 Rage lines", function()
+			local lines = {
+				{ "Gain 8 Rage when you use a Life Flask", "Condition:CanGainRage" },
+				{ "Gain 1 Rage when your Hit Ignites a target", "Condition:CanGainRage" },
+				{ "Gain 3 Rage when you summon a Totem", "Condition:CanGainRage" },
+				{ "Gain 30 Rage when any Life Flask effect ends if you have at least 200 Strength", "Condition:CanGainRage" },
+				{ "Regenerate 1 Rage per second per 4 Rage spent Recently", "Condition:CanGainRage" },
+				{ "30% less effects of Rage", "RageEffect" },
+				{ "200% faster start of inherent Rage loss", "InherentRageLossStart" },
+				{ "+15 maximum Rage if you've used a Skill that Requires Glory in the past 20 seconds", "MaximumRage" },
+				{ "Every five Rage also grants you 2% increased Minion Attack Speed", "Speed" },
+				{ "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds", "LifeLossPrevented" },
+				{ "Every Rage also grants 1 Life Regeneration per second", "LifeRegen" },
+				{ "Lose all Rage when you use a Warcry to empower 1 additional Attack per 15 Rage Lost", "ExtraEmpoweredAttacks" },
+			}
+			for _, case in ipairs(lines) do
+				local mods, extra = modLib.parseMod(case[1])
+				assert.is_nil(extra, case[1])
+				assert.is_not_nil(findMod(mods, case[2]), case[1])
+			end
+			local mods = modLib.parseMod("30% less effects of Rage")
+			assert.are.equals("MORE", findMod(mods, "RageEffect").type)
+			assert.are.equals(-30, findMod(mods, "RageEffect").value)
+		end)
+
+		it("applies less effect of Rage and Rage life loss prevention", function()
+			build.configTab.input.customMods = "Gain 1 Rage on Melee Hit\n30% less effects of Rage\nPrevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds"
+			build.configTab.input.multiplierRage = 30
+			build.configTab:BuildModList()
+			runCallback("OnFrame")
+			assert.are.equals(30, build.calcsTab.mainOutput.Rage)
+			assert.are.equals(21, build.calcsTab.mainOutput.RageEffect)
+			assert.are.equals(15, build.calcsTab.mainEnv.player.modDB:Sum("BASE", nil, "LifeLossPrevented"))
+		end)
+
+		it("supports Medved's Felling attack speed per 5 Rage", function()
+			build.itemsTab:CreateDisplayItemFromRaw([[
+				New Item
+				Shortsword
+			]])
+			build.itemsTab:AddDisplayItem()
+			build.skillsTab:PasteSocketGroup("Bloodied Blade 20/0  1")
+			build.mainSocketGroup = 1
+			runCallback("OnFrame")
+			local base = build.calcsTab.mainOutput.Speed
+			build.skillsTab:PasteSocketGroup("Bloodied Blade 20/0  1\nMedved's Felling 1/0  1")
+			build.mainSocketGroup = 2
+			build.configTab.input.multiplierRage = 20
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			assert.is_true(build.calcsTab.mainEnv.player.modDB:Flag(nil, "Condition:CanGainRage"))
+			assert.are.equals(20, build.calcsTab.mainOutput.Rage)
+			-- 20 Rage: 5% increased Attack Speed per 5 Rage = 20% increased, on top of 20% more from Rage damage (not speed)
+			assert.is_true(build.calcsTab.mainOutput.Speed > base * 1.15)
+		end)
+	end)
+
 	describe("weapon set points", function()
 		it("does not count weapon set ascendancy nodes as weapon set passives", function()
 			local spec = build.spec

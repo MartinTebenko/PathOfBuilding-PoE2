@@ -209,6 +209,8 @@ All Mage's Legacies have (25-50)% increased effect per duplicate Mage's Legacy y
 ]],[[
 Meginord's Girdle
 Rawhide Belt
+Variant: Pre 1.0.0
+Variant: Current
 Implicits: 2
 Has (1-3) Charm Slot
 (30-40)% increased Life Recovery from Flasks
@@ -216,6 +218,8 @@ Has (1-3) Charm Slot
 +(30-45)% to Cold Resistance
 50% increased Flask Charges used
 100% increased Flask Charges gained
+{variant:2}Gain (5-30) Rage when any Life Flask effect ends if you have at least 200 Strength
+{variant:2}Skills which require Glory generate 10 Glory every second if you have used a Life Flask Recently
 ]],[[
 Midnight Braid
 Rawhide Belt

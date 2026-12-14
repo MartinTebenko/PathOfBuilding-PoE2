@@ -1014,7 +1014,7 @@ local function doActorMisc(env, actor)
 			if stacks == maxStacks then
 				modDB:NewMod("Condition:HaveMaximumRage", "FLAG", true, "")
 			end
-			output.InherentRageLossDelay = 2 + modDB:Sum("BASE", nil, "InherentRageLossDelay")
+			output.InherentRageLossDelay = (2 + modDB:Sum("BASE", nil, "InherentRageLossDelay")) / (1 + modDB:Sum("INC", nil, "InherentRageLossStart") / 100)
 			output.InherentRageLoss = (not modDB:Flag(nil, "InherentRageLossIsPrevented")) and 10 * (1 + modDB:Sum("INC", nil, "InherentRageLoss") / 100) or 0
 		end
 		if (env.configInput.multiplierManaBurnStacks or 0) > 0 then
