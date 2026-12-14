@@ -245,6 +245,21 @@ describe("TestReviewFixes", function()
 		end)
 	end)
 
+	describe("herald of blood", function()
+		it("grants increased Magnitude of Bleeding you inflict", function()
+			build.itemsTab:CreateDisplayItemFromRaw([[
+				New Item
+				Corroded Longsword
+			]])
+			build.itemsTab:AddDisplayItem()
+			build.skillsTab:PasteSocketGroup("Herald of Blood 20/0  1")
+			runCallback("OnFrame")
+			local modDB = build.calcsTab.mainEnv.player.modDB
+			assert.are.equals(26, modDB:Sum("INC", { keywordFlags = KeywordFlag.Bleed }, "AilmentMagnitude"))
+			assert.are.equals(0, modDB:Sum("INC", { keywordFlags = KeywordFlag.Poison }, "AilmentMagnitude"))
+		end)
+	end)
+
 	describe("weapon set points", function()
 		it("does not count weapon set ascendancy nodes as weapon set passives", function()
 			local spec = build.spec

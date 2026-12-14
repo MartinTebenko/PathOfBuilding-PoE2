@@ -250,7 +250,7 @@
 	<File name="Data/RenamedBases_1_0.lua" part="program" sha1="3da9d9134881f3efef88b8c63fd3ff3ef5e4f2f4" />
 	<File name="Data/Skills/act_dex.lua" part="program" sha1="19bb06606f5a1348e7a8560cc379a8f67dbe57b2" />
 	<File name="Data/Skills/act_int.lua" part="program" sha1="ac2f4defad1bdd76ee9ef4341cbbbccb7337d96e" />
-	<File name="Data/Skills/act_str.lua" part="program" sha1="3bc7e60a670f967a4360ad32eca8974633fdfb93" />
+	<File name="Data/Skills/act_str.lua" part="program" sha1="10a0c3f975e98c220ee1f63b50b6f359f9993920" />
 	<File name="Data/Skills/gem-backgrounds_700_372_BC7.dds.zst" part="program" sha1="476fa88b7e02b8e5b8ed7c91bb5e1e368988e310" />
 	<File name="Data/Skills/gem-backgrounds_708_380_BC7.dds.zst" part="program" sha1="67643e11311e282fc429e48284806ab5217e38d1" />
 	<File name="Data/Skills/gem-icons_64_64_BC1.dds.zst" part="program" sha1="1192a278b52c82a6ac4990cdea4d96d0a682f26f" />
