@@ -2019,7 +2019,10 @@ end
 function ItemsTabClass:CreateDisplayItemFromRaw(itemRaw, normalise)
 	local newItem = new("Item"):Item(itemRaw)
 	if newItem.base then
-		self:CopyAnointsAndAugments(newItem, main.migrateAugments, false)
+		-- Without the option, show the item exactly as it was copied
+		if main.migrateAugments then
+			self:CopyAnointsAndAugments(newItem, true, false)
+		end
 		if normalise then
 			newItem:NormaliseQuality()
 			newItem:BuildModList()
@@ -4046,8 +4049,11 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
 	end
 
 	-- Requirements
+	-- Include the character's modifiers to attribute requirements, like the in-game tooltip does
+	local mainOutput = self.build.calcsTab and self.build.calcsTab.mainOutput
+	local reqMult = mainOutput and (item.base.weapon and mainOutput.GlobalWeaponAttributeRequirements or mainOutput.GlobalItemAttributeRequirements) or 1
 	self.build:AddRequirementsToTooltip(tooltip, item.requirements.level,
-		item.requirements.strMod, item.requirements.dexMod, item.requirements.intMod,
+		round((item.requirements.strMod or 0) * reqMult), round((item.requirements.dexMod or 0) * reqMult), round((item.requirements.intMod or 0) * reqMult),
 		item.requirements.str or 0, item.requirements.dex or 0, item.requirements.int or 0)
 
 	-- Modifiers

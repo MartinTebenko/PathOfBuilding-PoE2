@@ -108,7 +108,8 @@ function main:Init()
 	self.dpiScaleOverridePercent = GetDPIScaleOverridePercent and GetDPIScaleOverridePercent() or 0
 	self.showWarnings = true
 	self.slotOnlyTooltips = true
-	self.migrateAugments = true
+	-- Off by default in this fork: a pasted item is shown exactly as it is in the game
+	self.migrateAugments = false
 	self.notSupportedModTooltips = true
 	self.notSupportedTooltipText = " ^8(Not supported in PoB yet)"
 	--self.showPublicBuilds = true
@@ -671,8 +672,9 @@ function main:LoadSettings(ignoreBuild)
 				if node.attrib.slotOnlyTooltips then
 					self.slotOnlyTooltips = node.attrib.slotOnlyTooltips == "true"
 				end
-				if node.attrib.migrateAugments then
-					self.migrateAugments = node.attrib.migrateAugments == "true"
+				-- Settings.xml is shared with the official version, where this is on by default, so use our own name
+				if node.attrib.copyAugmentsToDisplayItem then
+					self.migrateAugments = node.attrib.copyAugmentsToDisplayItem == "true"
 				end
 				if node.attrib.notSupportedModTooltips then
 					self.notSupportedModTooltips = node.attrib.notSupportedModTooltips == "true"
@@ -825,7 +827,7 @@ function main:SaveSettings()
 		lastExportWebsite = self.lastExportWebsite,
 		showWarnings = tostring(self.showWarnings),
 		slotOnlyTooltips = tostring(self.slotOnlyTooltips),
-		migrateAugments = tostring(self.migrateAugments),
+		copyAugmentsToDisplayItem = tostring(self.migrateAugments),
 		notSupportedModTooltips = tostring(self.notSupportedModTooltips),
 		invertSliderScrollDirection = tostring(self.invertSliderScrollDirection),
 		disableDevAutoSave = tostring(self.disableDevAutoSave),

@@ -260,6 +260,108 @@ describe("TestReviewFixes", function()
 		end)
 	end)
 
+	describe("pasted items", function()
+		local sword = [[
+Item Class: Two Hand Swords
+Rarity: Rare
+Dragon Song
+Holy Longsword
+--------
+Quality: +20% (augmented)
+Physical Damage: 130-204 (augmented)
+Lightning Damage: 3-248 (lightning)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.25
+--------
+Requires: Level 75, 76 (augmented) Str, 54 (augmented) Dex
+--------
+{SOCKETS}Item Level: 76
+--------
+{ Implicit Modifier }
+Purifies on Killing Blow
+--------
+{ Prefix Modifier "Electrocuting" (Tier: 2) — Damage, Elemental, Lightning, Attack }
+Adds 3(1-15) to 248(219-275) Lightning Damage
+{ Prefix Modifier "Unleashed" (Tier: 3) — Damage, Elemental, Fire, Cold, Lightning }
+88(86-99)% increased Elemental Damage with Attacks
+{ Crafted Prefix Modifier "Razor-sharp" (Tier: 3) — Damage, Physical, Attack }
+Adds 29(21-32) to 39(36-54) Physical Damage
+]]
+		local function swordText(sockets)
+			return (sword:gsub("{SOCKETS}", sockets or ""))
+		end
+
+		before_each(function()
+			local equipped = new("Item"):Item("Rarity: RARE\nEquipped\nMontante\nSockets: S S\nRune: Iron Rune\nRune: Iron Rune")
+			build.itemsTab:AddItem(equipped)
+			build.itemsTab:EquipItemInSet(equipped, build.itemsTab.activeItemSetId)
+			runCallback("OnFrame")
+		end)
+
+		after_each(function()
+			main.migrateAugments = false
+		end)
+
+		it("keeps the sockets and runes the item has in the game", function()
+			for count, text in pairs({ [0] = "", [2] = "Sockets: S S \n--------\n" }) do
+				build.itemsTab:CreateDisplayItemFromRaw(swordText(text))
+				local item = build.itemsTab.displayItem
+				assert.are.equals(count, #item.sockets)
+				for _, rune in ipairs(item.runes) do
+					assert.are.equals("None", rune)
+				end
+				assert.are.equals(130, item.weaponData[1].PhysicalMin)
+				assert.are.equals(204, item.weaponData[1].PhysicalMax)
+			end
+		end)
+
+		it("copies the equipped runes only when the option is on", function()
+			main.migrateAugments = true
+			build.itemsTab:CreateDisplayItemFromRaw(swordText())
+			assert.are.equals("Iron Rune", build.itemsTab.displayItem.runes[1])
+		end)
+
+		it("shows attribute requirements with the character's reductions", function()
+			build.configTab.input.customMods = "Martial Weapons have 20% reduced Attribute Requirements"
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			local str, dex
+			local requirements = stub(build, "AddRequirementsToTooltip", function(_, _, _, s, d) str, dex = s, d end)
+			build.itemsTab:AddItemTooltip(new("Tooltip"):Tooltip(), new("Item"):Item(swordText()))
+			requirements:revert()
+			assert.are.equals(76, str)
+			assert.are.equals(54, dex)
+		end)
+
+		it("explodes Purified Undead and Demons for a tenth of their Life as Lightning", function()
+			local item = new("Item"):Item(swordText())
+			build.itemsTab:AddItem(item)
+			build.itemsTab:EquipItemInSet(item, build.itemsTab.activeItemSetId)
+			runCallback("OnFrame")
+			local function explosion()
+				for index, group in ipairs(build.skillsTab.socketGroupList) do
+					if group.source == "Explode" then
+						build.mainSocketGroup = index
+					end
+				end
+				build.configTab:BuildModList()
+				build.buildFlag = true
+				runCallback("OnFrame")
+				return build.calcsTab.mainEnv.player.mainSkill, build.calcsTab.mainOutput
+			end
+			local skill, output = explosion()
+			assert.are.equals("On Kill Monster Explosion", skill.activeEffect.grantedEffect.name)
+			assert.are.equals(100, output.ExplodeChance)
+			assert.are.equals(10, skill.skillData.LightningEffectiveExplodePercentage)
+			assert.is_true(output.AverageDamage > 0)
+
+			build.configTab.input.conditionEnemyUndeadOrDemon = false
+			skill, output = explosion()
+			assert.are.equals(0, output.ExplodeChance)
+		end)
+	end)
+
 	describe("weapon set points", function()
 		it("does not count weapon set ascendancy nodes as weapon set passives", function()
 			local spec = build.spec

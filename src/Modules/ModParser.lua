@@ -2936,6 +2936,13 @@ local specialModList = {
 	["recover (%d+)%% of maximum life per maximum rage over 4 seconds when you warcry while at maximum rage"] = function(num) return {
 		mod("LifeRegenPercent", "BASE", num / 4, { type = "Multiplier", var = "Rage" }, { type = "Condition", var = "UsedWarcryRecently" }, { type = "Condition", var = "HaveMaximumRage" }),
 	} end,
+	-- Purify: Undead or Demons that are Purified Explode, dealing a tenth of their maximum Life as Lightning Damage
+	["purif[yi]e?s? on killing blow"] = function()
+		return explodeFunc(100, data.gameConstants["PurifiedCorpseExplodeLifePercent"], "lightning", { type = "ActorCondition", actor = "enemy", var = "UndeadOrDemon" })
+	end,
+	["(%d+)%% chance to purify on killing blow"] = function(chance)
+		return explodeFunc(chance, data.gameConstants["PurifiedCorpseExplodeLifePercent"], "lightning", { type = "ActorCondition", actor = "enemy", var = "UndeadOrDemon" })
+	end,
 	-- Feral keystone (Dreadroar)
 	["feral"] = {
 		mod("Keystone", "LIST", "Feral"),

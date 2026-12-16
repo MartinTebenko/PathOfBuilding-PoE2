@@ -2151,9 +2151,9 @@ function calcs.perform(env, skipEHP)
 					local req = 0
 					if reqSource.source == "Item" then
 						if reqSource.sourceItem.base.weapon then
-							req = m_floor(reqSource[attr] * reqMultWeapon)
+							req = round(reqSource[attr] * reqMultWeapon)
 						else
-							req = m_floor(reqSource[attr] * reqMultItem)
+							req = round(reqSource[attr] * reqMultItem)
 						end
 						output[attr.."RequirementsOn"..reqSource.sourceSlot] = req;
 					elseif reqSource.source == "Gem" then

@@ -1942,6 +1942,9 @@ Huge sets the radius to 11.
 	{ var = "conditionEnemyIsolated", type = "check", label = "Is the enemy Isolated?", ifEnemyCond = "Isolated", tooltip = "A target is Isolated if none of its allies are within 6m of it.", apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Condition:Isolated", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
 	end },
+	{ var = "conditionEnemyUndeadOrDemon", type = "check", label = "Is the enemy Undead or a Demon?", ifEnemyCond = "UndeadOrDemon", defaultState = true, tooltip = "Only Undead or Demons that are Purified Explode.", apply = function(val, modList, enemyModList)
+		enemyModList:NewMod("Condition:UndeadOrDemon", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
+	end },
 	{ var = "conditionEnemyIntimidated", type = "check", label = "Is the enemy Intimidated?", tooltip = "Intimidate is a Debuff that inflicts 10% increased damage taken and 10% reduced damage dealt.", apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Condition:Intimidated", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
 	end },
