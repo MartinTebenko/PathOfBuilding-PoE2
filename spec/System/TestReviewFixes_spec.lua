@@ -362,6 +362,74 @@ Adds 29(21-32) to 39(36-54) Physical Damage
 		end)
 	end)
 
+	describe("rune sorting", function()
+		local tab
+		before_each(function()
+			tab = build.itemsTab
+			build.skillsTab:PasteSocketGroup("Worldcutter 20/0  1")
+			build.mainSocketGroup = 1
+			tab:CreateDisplayItemFromRaw("Rarity: RARE\nNew\nHoly Longsword\nSockets: S S")
+			runCallback("OnFrame")
+		end)
+
+		local function sortBy(stat)
+			tab.controls.runeSorting:SelByValue(stat, "stat")
+			tab:SortRuneControl(1)
+			return tab.controls.displayItemRune1
+		end
+
+		local function position(list, name)
+			for index, rune in ipairs(list) do
+				if rune.name == name then
+					return index
+				end
+			end
+		end
+
+		it("orders runes by the selected stat and keeps None first", function()
+			local list = sortBy("AverageDamage").list
+			assert.are.equals("None", list[1].name)
+			assert.is_true(#list > 50)
+			local calcFunc = build.calcsTab:GetMiscCalculator()
+			local previous = math.huge
+			for index = 2, #list do
+				local average = calcFunc({ repSlotName = "Weapon 1", repItem = tab:GetDisplayItemWithRune(1, list[index].name) }).AverageDamage
+				assert.is_true(average <= previous + 0.001, list[index].name)
+				previous = average
+			end
+			assert.is_true(position(list, "Perfect Iron Rune") < position(list, "Iron Rune"))
+		end)
+
+		it("goes back to the default order and keeps the selected rune", function()
+			local default = { }
+			for _, rune in ipairs(tab:GetValidRunesForItem(tab.displayItem)) do
+				table.insert(default, rune.name)
+			end
+			local control = tab.controls.displayItemRune1
+			control:SetSel(position(control.list, "Iron Rune"))
+			assert.are.equals("Iron Rune", tab.displayItem.runes[1])
+			control = sortBy("AverageDamage")
+			assert.are.equals("Iron Rune", control.list[control.selIndex].name)
+			control = sortBy(nil)
+			assert.are.equals("Iron Rune", control.list[control.selIndex].name)
+			local names = { }
+			for _, rune in ipairs(control.list) do
+				table.insert(names, rune.name)
+			end
+			assert.are.same(default, names)
+		end)
+
+		it("recalculates when the rest of the item changes", function()
+			sortBy("AverageDamage")
+			local key = tab.runeSortCache[1].key
+			tab:SortRuneControl(1)
+			assert.are.equals(key, tab.runeSortCache[1].key)
+			tab.controls.displayItemRune2:SetSel(position(tab.controls.displayItemRune2.list, "Iron Rune"))
+			tab:SortRuneControl(1)
+			assert.are_not.equals(key, tab.runeSortCache[1].key)
+		end)
+	end)
+
 	describe("weapon set points", function()
 		it("does not count weapon set ascendancy nodes as weapon set passives", function()
 			local spec = build.spec

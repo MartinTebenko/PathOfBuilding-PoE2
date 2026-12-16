@@ -64,7 +64,7 @@ describe("TestItemsTab", function()
 			{ lines = { bonded(firstLine), continuation }, colours = { red, red } },
 			{ lines = { firstLine, supported, bonded(supported), continuation }, colours = { red, blue, blue, red } },
 		}
-		local comparison = stub(build.itemsTab, "AddModComparisonTooltip")
+		local comparison = stub(build.itemsTab, "AddRuneComparisonTooltip")
 		for _, case in ipairs(cases) do
 			local tooltip = new("Tooltip"):Tooltip()
 			local value = { name = "Test Rune", req = 1, lines = { }, modLines = case.lines }

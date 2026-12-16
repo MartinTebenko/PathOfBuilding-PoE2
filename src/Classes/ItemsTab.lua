@@ -785,7 +785,7 @@ holding Shift will put it in the second.]])
 		if not hasAugmentSockets(self.displayItem) then
 			return 0
 		end
-		local h = 6
+		local h = 6 + 24
 		for i = 1, 6 do
 			if self.controls["displayItemRune"..i]:IsShown() then
 				h = h + 24
@@ -793,6 +793,14 @@ holding Shift will put it in the second.]])
 		end
 		return h
 	end})
+	local function runeSortingShown()
+		return hasAugmentSockets(self.displayItem)
+	end
+	self.controls.runeSortingLabel = new("LabelControl"):LabelControl({ "TOPLEFT", self.controls.displayItemSectionRune, "TOPLEFT" }, { 0, 2, 0, 16 }, "^7Rune sorting:")
+	self.controls.runeSortingLabel.shown = runeSortingShown
+	self.controls.runeSorting = new("DropDownControl"):DropDownControl({ "LEFT", self.controls.runeSortingLabel, "RIGHT" }, { 4, 0, 200, 20 }, buildModSortList())
+	self.controls.runeSorting.shown = runeSortingShown
+	self.controls.runeSorting.tooltipText = "Sorts the runes by how much they change the selected stat when socketed in this item.\nRunes below those with no effect make the stat worse."
 	for i = 1, 6 do
 		local prev = self.controls["displayItemRune"..(i-1)] or self.controls.displayItemSectionRune
 		local drop
@@ -806,7 +814,10 @@ holding Shift will put it in the second.]])
 			self:UpdateDisplayItemTooltip()
 		end)
 		drop.y = function()
-			return i == 1 and 0 or 24
+			return 24
+		end
+		drop.onDrop = function()
+			self:SortRuneControl(i)
 		end
 		drop.tooltipFunc = function(tooltip, mode, index, value)
 			tooltip:Clear()
@@ -844,12 +855,7 @@ holding Shift will put it in the second.]])
 					end
 					lineIndex = lineIndex + lineCount
 				end
-				-- Adding Comparison
-				local compLines = { type = "Rune" }
-				for _, line in ipairs(value.lines) do
-					t_insert(compLines, line)
-				end
-				self:AddModComparisonTooltip(tooltip, compLines)
+				self:AddRuneComparisonTooltip(tooltip, i, value.name)
 			end
 		end
 		drop.shown = function()
@@ -2387,6 +2393,70 @@ function ItemsTabClass:UpdateRuneControls()
 	if runesUpdated then
 		item:UpdateRunes()
 	end
+end
+
+-- Returns a copy of the display item with the given rune in the given socket
+function ItemsTabClass:GetDisplayItemWithRune(socketIndex, runeName)
+	local testItem = new("Item"):Item(self.displayItem:BuildRaw())
+	testItem.id = self.displayItem.id
+	testItem.runes[socketIndex] = runeName
+	testItem:UpdateRunes()
+	testItem:BuildAndParseRaw()
+	return testItem
+end
+
+-- Sort the runes in a socket's list by the stat selected in the rune sorting control. Every rune has to be
+-- calculated, so this only happens when the list is opened, and the values are kept until the item or build changes.
+function ItemsTabClass:SortRuneControl(socketIndex)
+	local control = self.controls["displayItemRune"..socketIndex]
+	local sortOption = self.controls.runeSorting:GetSelValue()
+	local selected = control.list[control.selIndex]
+	local runes = { }
+	-- "None" always stays first
+	for index, rune in ipairs(self:GetValidRunesForItem(self.displayItem)) do
+		if index > 1 then
+			t_insert(runes, rune)
+		end
+	end
+	setDefaultSortOrder(runes)
+	if sortOption.stat then
+		-- The values depend on everything but the rune currently in this socket
+		local cacheKey = self.build.outputRevision .. "\n" .. socketIndex .. "\n" .. self:GetDisplayItemWithRune(socketIndex, "None"):BuildRaw()
+		self.runeSortCache = self.runeSortCache or { }
+		local cache = self.runeSortCache[socketIndex]
+		if not cache or cache.key ~= cacheKey then
+			cache = { key = cacheKey, runes = { } }
+			self.runeSortCache[socketIndex] = cache
+		end
+		local calcFunc = self.build.calcsTab:GetMiscCalculator()
+		local slotName = self:GetComparisonSlotNameForItem(self.displayItem)
+		sortModList(runes, sortOption.stat, function(rune)
+			cache.runes[rune.name] = cache.runes[rune.name] or { }
+			local sortValues = cache.runes[rune.name]
+			if sortValues[sortOption.stat] == nil then
+				local output = calcFunc({ repSlotName = slotName, repItem = self:GetDisplayItemWithRune(socketIndex, rune.name) }, sortOption.stat == "FullDPS")
+				sortValues[sortOption.stat] = data.powerStatList.GetFromOutput(output, sortOption)
+			end
+			return sortValues[sortOption.stat]
+		end)
+	end
+	t_insert(runes, 1, runeModLines[1])
+	control.list = runes
+	control.selIndex = 1
+	for index, rune in ipairs(runes) do
+		if selected and rune.name == selected.name then
+			control.selIndex = index
+			break
+		end
+	end
+end
+
+function ItemsTabClass:AddRuneComparisonTooltip(tooltip, socketIndex, runeName)
+	local slotName = self:GetComparisonSlotNameForItem(self.displayItem)
+	local calcFunc = self.build.calcsTab:GetMiscCalculator()
+	local outputBase = calcFunc({ repSlotName = slotName, repItem = self.displayItem })
+	local outputNew = calcFunc({ repSlotName = slotName, repItem = self:GetDisplayItemWithRune(socketIndex, runeName) })
+	self.build:AddStatComparesToTooltip(tooltip, outputBase, outputNew, "\nSocketing this rune will give: ")
 end
 
 function ItemsTabClass:UpdateAffixControl(control, item, affixType, outputTable, outputIndex, powerCache)

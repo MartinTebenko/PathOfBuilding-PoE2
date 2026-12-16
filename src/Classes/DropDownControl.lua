@@ -450,6 +450,10 @@ function DropDownClass:OnKeyDown(key)
 			return self
 		end
 		if not self.dropped then
+			-- Set by the parent control. Lets it update the list right before it is shown.
+			if self.onDrop then
+				self.onDrop()
+			end
 			self.dropped = true
 			self:ScrollSelIntoView()
 		end
