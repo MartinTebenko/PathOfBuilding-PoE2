@@ -49,7 +49,9 @@ function calcs.initModDB(env, modDB)
 	modDB:NewMod("AbsorptionChargesMax", "BASE", 0, "Base")
 	modDB:NewMod("AfflictionChargesMax", "BASE", 0, "Base")
 	modDB:NewMod("BloodChargesMax", "BASE", 5, "Base")
-	modDB:NewMod("ImpaleStacksMax", "BASE", 5, "Base")
+	-- Use a new mod to avoid cleaning up old duration modifier code.
+	-- Use a gameConstant so that if Impale is changed from 20 stacks, we pick it up here
+	modDB:NewMod("ImpaleMaximumStacks", "BASE", data.gameConstants["ImpaleMaximumStacks"], "Base")
 	modDB:NewMod("IgniteStacksMax", "BASE", 1, "Base")
 	modDB:NewMod("BleedStacksMax", "BASE", 1, "Base")
 	modDB:NewMod("PoisonStacksMax", "BASE", 1, "Base")
@@ -815,7 +817,7 @@ local function isGrantedSkillGroupCustomized(build, group)
 end
 
 local function cacheGrantedSkillGroupState(build, group)
-	if not isGrantedSkillGroupCustomized(build, group) then
+	if not isGrantedSkillGroupCustomized(build, group) and not build.configTab:ReferencesSocketGroup(group.id) then
 		return
 	end
 	local state = { gemList = { } }
@@ -2407,10 +2409,14 @@ function calcs.initEnv(build, mode, override, specEnv)
 								if activeEffect.corruptLevel then
 									activeEffect.level = m_max(activeEffect.level + activeEffect.corruptLevel, 1)
 								end
+								-- Only the configured source uses its own part, independent of both skill selectors.
+								local source = override.impaleSource
+								local sourceIndex = source and source.effect.srcInstance == gemInstance
+									and source.effect.grantedEffect == grantedEffect and source.statSetIndex
 								if env.mode == "CALCS" then
-									activeEffect.statSetCalcs = { index = calcs.resolveStatSetIndex(grantedEffect, gemInstance.statSetCalcs, grantedEffect.id) }
+									activeEffect.statSetCalcs = { index = sourceIndex or calcs.resolveStatSetIndex(grantedEffect, gemInstance.statSetCalcs, grantedEffect.id) }
 								else
-									activeEffect.statSet = { index = calcs.resolveStatSetIndex(grantedEffect, gemInstance.statSet, grantedEffect.id) }
+									activeEffect.statSet = { index = sourceIndex or calcs.resolveStatSetIndex(grantedEffect, gemInstance.statSet, grantedEffect.id) }
 								end
 								if gemInstance.gemData then
 									local playerItems = env.player.itemList
@@ -2585,7 +2591,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 				elseif not group.displaySkillList then
 					group.displaySkillList = { }
 				end
-			elseif env.mode == "CALCS" and group.usingSkillSet == env.weaponSet then
+			elseif env.mode == "CALCS" and group.usingSkillSet == env.weaponSet and not override.impaleSource then
 				group.displaySkillListCalcs = socketGroupSkillList
 			end
 

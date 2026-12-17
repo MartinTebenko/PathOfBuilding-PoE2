@@ -125,7 +125,9 @@ return function(modDB, output, actor)
 		end
 		effectiveResist = effectiveResist or calcPenResist(resist)
 
-		if sourceRes and sourceRes ~= damageType then
+		if damageType == "Physical" and effectiveResist ~= resist and useRes then
+			t_insert(out, s_format("Enemy %s: %.2f%% ^8(weighted by Impale extractions and uptime)", resistLabel, effectiveResist))
+		elseif sourceRes and sourceRes ~= damageType then
 			t_insert(out, s_format("Enemy %s: %d%% ^8(%s)", resistLabel, resist, sourceRes))
 		elseif resist ~= 0 then
 			t_insert(out, s_format("Enemy %s: %d%%", resistLabel, resist))
@@ -169,6 +171,62 @@ return function(modDB, output, actor)
 			t_insert(out, s_format("= %.3f ^8(increased/reduced damage taken)", mult))
 		end
 		return out
+	end
+
+	local function storedImpaleDamage(name, physical, cold, stored)
+		local fraction = data.gameConstants.ImpalePercentage
+		local out = { s_format("%.1f physical ^8(%s hit before mitigation)", physical, name) }
+		if cold > 0 then
+			t_insert(out, s_format("+ %.1f cold", cold))
+		end
+		t_insert(out, s_format("x %g%% ^8(stored)", fraction * 100))
+		t_insert(out, s_format("x %.3f ^8(Impale magnitude)", stored / ((physical + cold) * fraction)))
+		t_insert(out, s_format("= %.2f ^8(physical damage per Impale)", stored))
+		return out
+	end
+
+	function breakdown.impale(source, impaleUptime)
+		if output.ImpalesInflictedPerHit > 0 then
+			local physical = output.ImpaleSourcePhysical / output.ImpalesInflictedPerHit
+			local cold = output.ImpaleSourceCold / output.ImpalesInflictedPerHit
+			breakdown.ImpaleStoredDamage = storedImpaleDamage(actor.mainSkill.activeEffect.grantedEffect.name, physical, cold, output.ImpaleStoredDamage)
+			local main, off = output.MainHand, output.OffHand
+			if main and main.ImpaleHitShare then
+				local mainShare, offShare = main.ImpaleHitShare * 100, off.ImpaleHitShare * 100
+				breakdown.ImpaleChance = {
+					s_format("%.2f%% x %.2f%% ^8(Main Hand chance x share of landed hits)", main.ImpaleChance, mainShare),
+					s_format("+ %.2f%% x %.2f%% ^8(Off Hand chance x share of landed hits)", off.ImpaleChance, offShare),
+					s_format("= %.2f%% ^8(chance to Impale per landed hit)", output.ImpaleChance),
+				}
+				breakdown.ImpalesInflictedPerHit = {
+					s_format("%.2f x %.2f%% ^8(Main Hand)", main.ImpalesInflictedPerHit, mainShare),
+					s_format("+ %.2f x %.2f%% ^8(Off Hand)", off.ImpalesInflictedPerHit, offShare),
+				}
+			else
+				breakdown.ImpalesInflictedPerHit = {
+					s_format("%.2f%% ^8(chance per landed hit)", output.ImpaleChance),
+					s_format("x %.2f ^8(Impales per successful application)", output.ImpalesInflictedPerHit * 100 / output.ImpaleChance),
+				}
+			end
+			t_insert(breakdown.ImpalesInflictedPerHit, s_format("= %.2f ^8(average Impales inflicted per landed hit)", output.ImpalesInflictedPerHit))
+			breakdown.ImpalesInflictedPerSecond = { s_format("%.2f ^8(estimated at sustained hit rate, before the stack cap)", output.ImpalesInflictedPerSecond) }
+		end
+		if not output.ImpaleMaxExtracted then
+			return
+		end
+		breakdown.ImpaleSourceMagnitude = storedImpaleDamage(source.name, source.physical, source.cold, source.magnitude)
+		breakdown.ImpalesExtractedPerSecond = { s_format("%.2f ^8(estimated at sustained hit rate and configured uptime)", output.ImpalesExtractedPerSecond) }
+		breakdown.ImpalesPerHit = {
+			s_format("%.2f ^8(per landed hit at full uptime, up to %d per hit)", output.ImpalesAtFullUptime, m_min(output.ImpaleMaxExtracted, output.ImpaleExtractionLimit)),
+			s_format("x %g%% ^8(uptime)", impaleUptime * 100),
+			s_format("= %.2f ^8(average Impales per landed hit)", output.ImpalesPerHit),
+		}
+		breakdown.ImpaleAddedDamage = {
+			"^8Extracted damage is added before armour applies to the combined hit.",
+			s_format("%.2f ^8(average gain per landed hit after mitigation)", output.ImpaleAddedDamage),
+		}
+		breakdown.ImpaleExtractAverageDamage = { s_format("%.2f ^8(included in Average Damage after accuracy)", output.ImpaleExtractAverageDamage) }
+		breakdown.ImpaleExtractDPS = { s_format("%.2f ^8(included in Hit DPS after accuracy and skill rate)", output.ImpaleExtractDPS) }
 	end
 
 	function breakdown.dot(out, baseVal, inc, more, mult, rate, aura, effMult, total)

@@ -911,30 +911,47 @@ end
 
 -- Generate a UUID for a skill
 function cacheSkillUUID(skill, env)
-	local strName = skill.activeEffect.grantedEffect.name:gsub("%s+", "") -- strip spaces
-	local strSlotName = (skill.socketGroup and skill.socketGroup.slot and skill.socketGroup.slot:upper() or "NO_SLOT"):gsub("%s+", "") -- strip spaces
-	local slotIndx = 1
-	local groupIdx = 1
-	if skill.socketGroup and skill.socketGroup.gemList and skill.activeEffect.srcInstance then
-		for idx, gem in ipairs(skill.socketGroup.gemList) do
-			-- we compare table addresses rather than names since two of the same gem
-			-- can be socketed in the same slot
-			if gem == skill.activeEffect.srcInstance then
-				slotIndx = idx
-				break
-			end
+	local effect = skill.activeEffect
+	local group = skill.socketGroup
+	local name = effect.grantedEffect.name:gsub("%s+", "")
+	local slot = (group and group.slot and group.slot:upper() or "NO_SLOT"):gsub("%s+", "")
+	local gemIndex = group and group.gemList and isValueInArray(group.gemList, effect.srcInstance) or 1
+	local groupIndex = isValueInArray(env.build.skillsTab.socketGroupList, group) or 1
+	local weaponSet = group and group.usingSkillSet or env.weaponSet or 0
+	-- One gem can grant multiple effects with the same display name.
+	return name.."_"..slot.."_"..gemIndex.."_"..groupIndex.."_WS"..weaponSet.."|"..(effect.grantedEffect.id or "")
+end
+
+function getImpaleSourceName(skill, env, statSetIndex)
+	local effect = skill.activeEffect
+	local part = effect.grantedEffect.statSets[statSetIndex].label
+	local name = effect.grantedEffect.name
+	local display = part and part ~= name and name.." ("..part..")" or name
+	local group = skill.socketGroup
+	for _, other in ipairs(env.player.activeSkillList) do
+		if group and other.socketGroup ~= group and other.activeEffect.grantedEffect.name == name then
+			local index = isValueInArray(env.build.skillsTab.socketGroupList, group)
+			local label = group.label and group.label ~= "" and " ("..group.label..")" or ""
+			return "Set "..(group.usingSkillSet or env.weaponSet).." #"..index.." - "..display..label
 		end
 	end
+	return display
+end
 
-	for i, group in ipairs(env.build.skillsTab.socketGroupList) do
-		if skill.socketGroup == group then
-			groupIdx = i
-			break
-		end
+function getImpaleSourceId(skill, env, statSetIndex, legacy)
+	local group = skill.socketGroup
+	-- The main group stays in the active skill list even when disabled.
+	if not group or not group.id or group.enabled == false then
+		return
 	end
-
-	local weaponSet = skill.socketGroup and skill.socketGroup.usingSkillSet or env.weaponSet
-	return strName.."_"..strSlotName.."_"..tostring(slotIndx).."_"..tostring(groupIdx).."_WS"..tostring(weaponSet or 0)
+	local gem = skill.activeEffect.srcInstance
+	local gemId = gem and (gem.gemId or gem.skillId or gem.nameSpec) or ""
+	local part = statSetIndex and statSetIndex > 1 and "|part="..statSetIndex or ""
+	if legacy then
+		return cacheSkillUUID(skill, env) .. "|" .. (group.label or "") .. "|" .. gemId .. part
+	end
+	local gemIndex = isValueInArray(group.gemList, gem) or 1
+	return group.id.."|"..gemIndex.."|"..skill.activeEffect.grantedEffect.id.."|"..gemId..part
 end
 
 -- Global Cache related
