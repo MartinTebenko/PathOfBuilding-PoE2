@@ -6483,6 +6483,25 @@ local specialModList = {
 		mod("LifeConvertToArmour", "BASE", tonumber(life), { type = "PerStat", stat = "ChaosResist", div = tonumber(res)}),
 		mod("LifeGainAsArmour", "BASE", tonumber(life), { type = "PerStat", stat = "ChaosResist", div = tonumber(res)})
 	} end,
+	["grants (.+ affinity)"] = function (_, match)
+		local affinity = data.affinities[match]
+		if affinity then
+			-- Bonus i needs i Equipped Items with a modifier of the affinity's tag
+			-- Unsupported affinity lines are shown separately in the item tooltip
+			local modList = { }
+			local var = "AffinityItem"..affinity.tag
+			for i, affinityLine in ipairs(affinity) do
+				local affinityMods, extra = modLib.parseMod(affinityLine)
+				if affinityLine ~= "" and affinityMods and not extra then
+					for _, affinityMod in ipairs(affinityMods) do
+						t_insert(affinityMod, { type = "MultiplierThreshold", var = var, threshold = i })
+						t_insert(modList, affinityMod)
+					end
+				end
+			end
+			return modList
+		end
+	end,
 	-- handled in item parsing
 	["%d+%% [ir][ne][cd][ru][ec][ae][sd]e?d? ?[%a%s]* modifier magnitudes"] = {},
 	["%d+%% [ir][ne][cd][ru][ec][ae][sd]e?d? effect of [sp][ur][fe]fixes"] = {},

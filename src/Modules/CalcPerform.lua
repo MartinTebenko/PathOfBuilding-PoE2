@@ -1670,7 +1670,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
 		end
 		env.modDB.multipliers["PersistentMinionTypes"] = minionTypeCount
 		env.modDB.multipliers["PersistentUndeadMinionTypes"] = undeadMinionTypeCount
-		ConPrintf("minionTypes: %d, undeadMinionTypes %d", minionTypeCount, undeadMinionTypeCount)
+		-- ConPrintf("minionTypes: %d, undeadMinionTypes %d", minionTypeCount, undeadMinionTypeCount)
 		if activeSkill.skillTypes[SkillType.CrossbowAmmoSkill] and not ammoType[activeSkill.activeEffect.grantedEffect.id] then
 			ammoTypeCount = ammoTypeCount + 1
 			ammoType[activeSkill.activeEffect.grantedEffect.id] = true
