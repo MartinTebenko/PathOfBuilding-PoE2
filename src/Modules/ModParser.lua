@@ -4431,6 +4431,7 @@ local specialModList = {
 	["damage with hits is lucky against enemies that are on low life"] = { mod("LuckyHitsChance", "BASE", 100, { type = "ActorCondition", actor = "enemy", var = "LowLife" }) },
 	["damage with hits is lucky"] = { mod("LuckyHitsChance", "BASE", 100) },
 	["damage of ambushing hits with this weapon is lucky"] = { mod("LuckyHitsChance", "BASE", 100, nil, 0, { type = "Condition", var = "{Hand}Attack" }, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Attack }) },
+	["ambushing hits inflict poison"] = { mod("PoisonChance", "BASE", 100, nil, ModFlag.Hit, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Attack }) },
 	["ambushing hits with this weapon inflict bleeding"] = { mod("BleedChance", "BASE", 100, nil, ModFlag.Hit, { type = "Condition", var = "{Hand}Attack" }, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Attack }) },
 	-- Lunaris Boosted: Strikes convert Physical to Cold, inflict increased Freeze buildup (extra Freeze consumptions are not modelled)
 	["ambushing strikes are lunaris boosted"] = {

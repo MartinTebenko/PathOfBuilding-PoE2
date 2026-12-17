@@ -481,13 +481,15 @@ You have no Elemental Resistances
 Atsak's Sight
 Veiled Mask
 Variant: Pre 0.1.1
+Variant: Pre 1.0.0c
 Variant: Current
-{variant:2}(100-150)% increased Evasion and Energy Shield
+{variant:2,3}(100-150)% increased Evasion and Energy Shield
 {variant:1}(20-40)% increased Critical Hit Chance
-{variant:2}(30-40)% increased Critical Hit Chance
+{variant:2,3}(30-40)% increased Critical Hit Chance
 +(10-20) to Dexterity
 +(10-20) to Intelligence
-Critical Hits Poison the enemy
+{variant:1,2}Critical Hits Poison the enemy
+{variant:3}Ambushing Hits inflict Poison
 ]],[[
 Glimpse of Chaos
 Tribal Mask

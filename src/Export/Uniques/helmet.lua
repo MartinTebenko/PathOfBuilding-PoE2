@@ -474,13 +474,15 @@ UniqueSetElementalResistances1
 Atsak's Sight
 Veiled Mask
 Variant: Pre 0.1.1
+Variant: Pre 1.0.0c
 Variant: Current
-{variant:2}UniqueLocalIncreasedEvasionAndEnergyShield14
+{variant:2,3}UniqueLocalIncreasedEvasionAndEnergyShield14
 {variant:1}UniqueCriticalStrikeChance3[20,40]
-{variant:2}UniqueCriticalStrikeChance3
+{variant:2,3}UniqueCriticalStrikeChance3
 UniqueDexterity13
 UniqueIntelligence14
-UniquePoisonOnCrit1
+{variant:1,2}UniquePoisonOnCrit1
+{variant:3}Ambushing Hits inflict Poison
 ]],[[
 Glimpse of Chaos
 Tribal Mask

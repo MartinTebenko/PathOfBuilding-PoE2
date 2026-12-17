@@ -16,7 +16,7 @@ return {
 		["tag"] = "energy_shield",
 	},
 	["greater agility affinity"] = {
-		"15% increased Slowing Potency of Debuffs on You",
+		"15% reduced Slowing Potency of Debuffs on You",
 		"Debuffs on you expire 20% faster",
 		"4% increased Movement Speed",
 		"Buffs on you expire 20% faster",
@@ -116,7 +116,7 @@ return {
 		["tag"] = "cold",
 	},
 	["greater impact affinity"] = {
-		"50% increased Duration of Bleeding on You",
+		"50% reduced Duration of Bleeding on You",
 		"40% increased Stun Buildup",
 		"20% increased Global Physical Damage",
 		"Gain 10% of Damage as Extra Physical Damage",
@@ -335,7 +335,7 @@ return {
 	},
 	["moderate alacrity affinity"] = {
 		"3% increased Movement Speed",
-		"10% increased Slowing Potency of Debuffs on You",
+		"10% reduced Slowing Potency of Debuffs on You",
 		"10% increased Cooldown Recovery Rate",
 		"5% increased Cooldown Recovery Rate per different Skill with a Cooldown you've used Recently",
 		"10% increased Damage with Hits per different Skill on Cooldown",
