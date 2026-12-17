@@ -1163,6 +1163,7 @@ local modFlagList = {
 	["with chaos skills"] = { keywordFlags = KeywordFlag.Chaos },
 	["with physical skills"] = { keywordFlags = KeywordFlag.Physical },
 	["with channelling skills"] = { tag = { type = "SkillType", skillType = SkillType.Channel } },
+	["with ambushing skills"] = { tagList = { { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Attack } } },
 	["with non-channelling skills"] = { tag = { type = "SkillType", skillType = SkillType.Channel, neg = true } },
 	["channelling"] = { tag = { type = "SkillType", skillType = SkillType.Channel } },
 	["channelling skills"] = { tag = { type = "SkillType", skillType = SkillType.Channel } },
@@ -4429,6 +4430,13 @@ local specialModList = {
 	["damage with hits is lucky against heavy stunned enemies"] = { mod("LuckyHitsChance", "BASE", 100, { type = "ActorCondition", actor = "enemy", var = "HeavyStunned" }) },
 	["damage with hits is lucky against enemies that are on low life"] = { mod("LuckyHitsChance", "BASE", 100, { type = "ActorCondition", actor = "enemy", var = "LowLife" }) },
 	["damage with hits is lucky"] = { mod("LuckyHitsChance", "BASE", 100) },
+	["damage of ambushing hits with this weapon is lucky"] = { mod("LuckyHitsChance", "BASE", 100, nil, 0, { type = "Condition", var = "{Hand}Attack" }, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Attack }) },
+	["ambushing hits with this weapon inflict bleeding"] = { mod("BleedChance", "BASE", 100, nil, ModFlag.Hit, { type = "Condition", var = "{Hand}Attack" }, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Attack }) },
+	-- Lunaris Boosted: Strikes convert Physical to Cold, inflict increased Freeze buildup (extra Freeze consumptions are not modelled)
+	["ambushing strikes are lunaris boosted"] = {
+		mod("PhysicalDamageConvertToCold", "BASE", data.gameConstants["LunarisBoostPhysicalDamagePercentToConvertToCold"], nil, 0, 0, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Strike }),
+		mod("EnemyFreezeBuildup", "INC", data.gameConstants["LunarisBoostFreezeBuildupPluspercent"], nil, 0, 0, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Strike }),
+	},
 	["(%w+) damage with hits is lucky"] = function(_, damageType)
 		if damageType == "your" then
 			return { mod("LuckyHitsChance", "BASE", 100) }
