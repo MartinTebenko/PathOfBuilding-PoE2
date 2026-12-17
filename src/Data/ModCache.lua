@@ -4358,6 +4358,7 @@ c["30% of Physical Damage Converted to Fire Damage"]={{[1]={flags=0,keywordFlags
 c["30% of Physical Damage Converted to Lightning Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageConvertToLightning",type="BASE",value=30}},nil}
 c["30% of Spell Mana Cost Converted to Life Cost"]={{[1]={[1]={skillType=2,type="SkillType"},flags=0,keywordFlags=0,name="HybridManaAndLifeCost_Life",type="BASE",value=30}},nil}
 c["30% reduced Accuracy Rating while Surrounded"]={{[1]={[1]={type="Condition",var="Surrounded"},flags=0,keywordFlags=0,name="Accuracy",type="INC",value=-30}},nil}
+c["30% reduced Attack Speed"]={{[1]={flags=1,keywordFlags=0,name="Speed",type="INC",value=-30}},nil}
 c["30% reduced Block chance"]={{[1]={flags=0,keywordFlags=0,name="BlockChance",type="INC",value=-30}},nil}
 c["30% reduced Charm Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="CharmDuration",type="INC",value=-30}},nil}
 c["30% reduced Cooldown Recovery Rate"]={{[1]={flags=0,keywordFlags=0,name="CooldownRecovery",type="INC",value=-30}},nil}
@@ -8238,6 +8239,7 @@ c["Grants Skill: Level 11 Firebolt"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
 c["Grants Skill: Level 11 Freezing Shards"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="FreezingShardsPlayer"}}},nil}
 c["Grants Skill: Level 11 Future-Past"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="FuturePastPlayer"}}},nil}
 c["Grants Skill: Level 11 Gemini Surge"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="GeminiSurgePlayer"}}},nil}
+c["Grants Skill: Level 11 Graven Stakes"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="GravenStakesAmmoPlayer"}}},nil}
 c["Grants Skill: Level 11 Harbinger of Madness"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="HarbingerOfMadnessPlayer"}}},nil}
 c["Grants Skill: Level 11 Heart of Ice"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="HeartOfIcePlayer"}}},nil}
 c["Grants Skill: Level 11 Herald of Ash"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="HeraldOfAshPlayer"}}},nil}
@@ -8301,6 +8303,7 @@ c["Grants Skill: Level 20 Firebolt"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
 c["Grants Skill: Level 20 Freezing Shards"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="FreezingShardsPlayer"}}},nil}
 c["Grants Skill: Level 20 Future-Past"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="FuturePastPlayer"}}},nil}
 c["Grants Skill: Level 20 Gemini Surge"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="GeminiSurgePlayer"}}},nil}
+c["Grants Skill: Level 20 Graven Stakes"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="GravenStakesAmmoPlayer"}}},nil}
 c["Grants Skill: Level 20 Harbinger of Madness"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="HarbingerOfMadnessPlayer"}}},nil}
 c["Grants Skill: Level 20 Heart of Ice"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="HeartOfIcePlayer"}}},nil}
 c["Grants Skill: Level 20 Herald of Ash"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="HeraldOfAshPlayer"}}},nil}
@@ -8614,6 +8617,7 @@ c["Impaling Hits with this Weapon Impale +1 time"]={nil,"Impaling Hits with this
 c["Implicit Modifier magnitudes are doubled"]={{},nil}
 c["Implicit Modifier magnitudes are tripled"]={nil,"Implicit Modifier magnitudes are tripled "}
 c["Inactive Ammunition Skills Overload a bolt every second"]={nil,"Inactive Ammunition Skills Overload a bolt every second "}
+c["Inactive Ammunition Skills Overload a bolt every second Enemies killed with this Weapon explode, dealing 1% of their maximum Life as Physical Damage per Impale on them to targets within 2 metres"]={nil,"Inactive Ammunition Skills Overload a bolt every second Enemies killed with this Weapon explode, dealing 1% of their maximum Life as Physical Damage per Impale on them to targets within 2 metres "}
 c["Increases Movement Speed by 25%, plus 1% per 500 Evasion Rating, up to a maximum of 75%"]={nil,"Increases Movement Speed by 25%, plus 1% per 500 Evasion Rating, up to a maximum of 75% "}
 c["Increases Movement Speed by 25%, plus 1% per 500 Evasion Rating, up to a maximum of 75% Other Modifiers to Movement Speed except for Sprinting do not apply"]={nil,"Increases Movement Speed by 25%, plus 1% per 500 Evasion Rating, up to a maximum of 75% Other Modifiers to Movement Speed except for Sprinting do not apply "}
 c["Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75%"]={nil,"Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75% "}
@@ -9990,12 +9994,12 @@ c["Socketed Gems are Supported by Level 18 Innervate"]={{[1]={[1]={slotName="{Sl
 c["Socketed Gems are Supported by Level 20 Blasphemy"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=20,skillId="BlasphemyPlayer"}}},nil}
 c["Socketed Gems are Supported by Level 20 Concentrated Effect"]={nil,nil}
 c["Socketed Gems are Supported by Level 20 Elemental Proliferation"]={nil,nil}
+end)();(function()
 c["Socketed Gems are Supported by Level 20 Endurance Charge on Melee Stun"]={nil,nil}
 c["Socketed Gems are Supported by Level 20 Increased Area of Effect"]={nil,nil}
 c["Socketed Gems are Supported by Level 20 Spell Totem"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=20,skillId="SummonMetaTotemSpellTotemPlayer"}}},nil}
 c["Socketed Gems are Supported by Level 20 Trinity"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=20,skillId="TrinityPlayer"}}},nil}
 c["Socketed Gems are Supported by Level 20 Vile Toxins"]={nil,nil}
-end)();(function()
 c["Socketed Gems are Supported by Level 22 Blasphemy"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=22,skillId="BlasphemyPlayer"}}},nil}
 c["Socketed Gems are Supported by Level 25 Added Chaos Damage"]={nil,nil}
 c["Socketed Gems are Supported by Level 25 Divine Blessing"]={nil,nil}
@@ -10491,6 +10495,8 @@ c["You can Break Enemy Armour to below 0"]={{[1]={[1]={effectName="ImplodingImpa
 c["You can Socket 2 additional copies of each Lineage Support Gem, in different Skills"]={{[1]={flags=0,keywordFlags=0,name="MaxLineageCount",type="BASE",value=2}},nil}
 c["You can Socket an additional copy of each Lineage Support Gem, in different Skills"]={{[1]={flags=0,keywordFlags=0,name="MaxLineageCount",type="BASE",value=1}},nil}
 c["You can apply +13 Maximum Impales on targets"]={nil,"You can apply +13 Maximum Impales on targets "}
+c["You can apply +15 Maximum Impales on targets"]={nil,"You can apply +15 Maximum Impales on targets "}
+c["You can apply +15 Maximum Impales on targets Inactive Ammunition Skills Overload a bolt every second"]={nil,"You can apply +15 Maximum Impales on targets Inactive Ammunition Skills Overload a bolt every second "}
 c["You can apply +2 Maximum Impales on targets"]={nil,"You can apply +2 Maximum Impales on targets "}
 c["You can apply +2 Maximum Impales on targets 25% Surpassing chance to extract an additional Impale"]={nil,"You can apply +2 Maximum Impales on targets 25% Surpassing chance to extract an additional Impale "}
 c["You can apply +25 Maximum Impales on targets"]={nil,"You can apply +25 Maximum Impales on targets "}
