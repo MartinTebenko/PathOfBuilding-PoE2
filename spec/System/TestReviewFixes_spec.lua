@@ -108,7 +108,7 @@ describe("TestReviewFixes", function()
 			local input = build.configTab.input
 			assert.is_true(input[questVar("King In The Mists")])
 			assert.is_true(input[questVar("Ignagduk")])
-			assert.is_false(input[questVar("Lythara")])
+			assert.is_false(input[questVar("Blighted Revulsion")])
 			assert.are.equals(47, build.configTab.placeholder.configBossFaceBroken)
 			runCallback("OnFrame")
 			assert.are.equals(60, build.calcsTab.mainOutput.Spirit)

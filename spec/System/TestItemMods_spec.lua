@@ -58,6 +58,8 @@ Has +1 to maximum Runic Ward per 2 player levels
 		assert.are.equals(17, item:GetArmourDataValue("Evasion", 17))
 		assert.are.equals(8, item:GetArmourDataValue("EnergyShield", 17))
 		assert.are.equals(8, item:GetArmourDataValue("Ward", 17))
+	end)
+
 	it("parses Surpassing chance to Pierce a target", function()
 		local mods, extra = modLib.parseMod("+150% Surpassing chance to Pierce a target")
 		assert.is_nil(extra)

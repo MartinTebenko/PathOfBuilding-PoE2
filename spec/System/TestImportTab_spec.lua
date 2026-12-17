@@ -345,6 +345,8 @@ describe("ImportTab", function()
 			assert.is_nil(build.itemsTab.items[jewelId])
 			assert.are.equals(0, build.itemsTab.slots["Jewel "..SOCKET_ID].selItemId)
 		end)
+	end)
+
 	it("keeps the affixes of rare items so that they can be recrafted", function()
 		build.importTab:ImportItem({
 			id = "rare-ring-test",

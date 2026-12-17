@@ -38,6 +38,8 @@ describe("TestSkillsTab", function()
 			assert.are.equal(1, tab.socketGroupList[2].id)
 			assert.is_true(tab.socketGroupList[1].id > 1)
 			assert.is_true(tab.skillSets[2].socketGroupList[1].id > tab.socketGroupList[1].id)
+		end)
+
 		describe("gem tooltips", function()
 			local originalIsKeyDown, originalGetCursorPos, originalDevModeAlt
 

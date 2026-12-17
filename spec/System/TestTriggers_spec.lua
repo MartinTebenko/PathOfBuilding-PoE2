@@ -1082,6 +1082,16 @@ describe("TestTriggers", function()
 				build.skillsTab:PasteSocketGroup(attack .. " 20/0  1")
 			end
 			runCallback("OnFrame")
+			-- This fork also grants the Morning Star's own Mace Strike on the unique, which would be the
+			-- fastest source. Disable it so the tests check the pasted attack.
+			if attack then
+				for _, group in ipairs(build.skillsTab.socketGroupList) do
+					if group.source and group.gemList[1] and group.gemList[1].nameSpec == "Mace Strike" then
+						group.enabled = false
+					end
+				end
+				runCallback("OnFrame")
+			end
 			selectSkill(groupIndex("Molten Shower"), 1)
 		end
 
